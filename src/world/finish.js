@@ -1,7 +1,7 @@
 // Finish line: an aluminium truss gantry with a printed banner and a running clock, floodlights, timing posts, crowd barriers, a chequered strip, and paper confetti.
 import * as THREE from 'three';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),UP=V(0,1,0);
-class Tubes{constructor(){this.p=[];this.n=[];this.i=[]}
+export class Tubes{constructor(){this.p=[];this.n=[];this.i=[]}
  // round tube between two points
  tube(a,b,r,k=6){const d=b.clone().sub(a),L=d.length();if(L<.001)return;d.divideScalar(L);const q=new THREE.Quaternion().setFromUnitVectors(UP,d),o=this.p.length/3;for(const e of[a,b])for(let i=0;i<k;i++){const t=i/k*Math.PI*2,n=V(Math.cos(t),0,Math.sin(t)).applyQuaternion(q);this.p.push(e.x+n.x*r,e.y+n.y*r,e.z+n.z*r);this.n.push(n.x,n.y,n.z)}for(let i=0;i<k;i++){const j=(i+1)%k;this.i.push(o+i,o+k+i,o+j,o+j,o+k+i,o+k+j)}}
  box(x,y,z,w,h,d){const g=new THREE.BoxGeometry(w,h,d),o=this.p.length/3;const P=g.attributes.position,N=g.attributes.normal;for(let i=0;i<P.count;i++){this.p.push(P.getX(i)+x,P.getY(i)+y,P.getZ(i)+z);this.n.push(N.getX(i),N.getY(i),N.getZ(i))}for(const i of g.index.array)this.i.push(i+o)}

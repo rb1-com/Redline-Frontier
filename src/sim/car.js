@@ -3,18 +3,18 @@ import {clamp,lerp,damp} from '../core/util.js';
 // a flying car comes down harder than real gravity, so jumps feel heavy and short
 export const FALL=14.5;
 // how hard the car bites when the wheel is turned without sliding, m/s2 on top of the tyres
-export const TURN=8.5;
+export const TURN=21;
 export const CARS={
- rf180:{id:'rf180',name:'RF-180SX',cls:'Drift coupe',model:'s13',drive:'RWD',m:1240,power:220,wb:[1.22,1.25],zoff:0,track:[.74,.735],R:.308,cg:.47,I:[430,1750,1880],
+ rf180:{id:'rf180',name:'RF-180SX',cls:'Drift coupe',model:'s13',box:[2.17,2.29,.92],drive:'RWD',m:1240,power:220,wb:[1.22,1.25],zoff:0,track:[.74,.735],R:.308,cg:.47,I:[430,1750,1880],
   kS:[34000,30000],cS:[3300,3000],arb:[14000,6000],travel:.17,mu:[1.02,1.0],tq:[[800,150],[2000,205],[3200,262],[4800,275],[6000,262],[7200,215],[7800,120]],red:7400,idle:900,gears:[3.32,1.9,1.31,1,.76],fd:4.08,shift:.16,brake:[3100,1700],hb:3200,lsd:900,steer:.82,cd:.36,cl:[.12,.2],ie:.17,
   desc:'Light, balanced and easy to read. Teaches you to drift.'},
- strada:{id:'strada',name:'Strada GT',cls:'Track GT',model:'coupe',drive:'RWD',m:1420,power:480,wb:[1.40,1.40],track:[.80,.80],R:.36,cg:.45,I:[520,2150,2300],
+ strada:{id:'strada',name:'Strada GT',cls:'Track GT',model:'coupe',box:[2.27,2.22,1.01],drive:'RWD',m:1420,power:480,wb:[1.40,1.40],track:[.80,.80],R:.36,cg:.45,I:[520,2150,2300],
   kS:[52000,50000],cS:[4900,4700],arb:[22000,15000],travel:.14,mu:[1.16,1.18],tq:[[800,300],[2000,440],[3500,560],[5200,590],[6600,540],[7600,440],[8000,200]],red:7600,idle:850,gears:[3.1,2.05,1.55,1.21,.97,.78],fd:3.7,shift:.07,brake:[4300,2500],hb:4200,lsd:1500,steer:.74,cd:.4,cl:[.55,.85],ie:.2,
   desc:'Serious power and downforce. Quick, but it bites.'},
- kestrel:{id:'kestrel',name:'Kestrel V12',cls:'Supercar',super:true,model:'goblin',drive:'RWD',m:1460,power:770,wb:[1.54,1.10],track:[.805,.91],R:.36,cg:.40,I:[480,1950,2080],
+ kestrel:{id:'kestrel',name:'Kestrel V12',cls:'Supercar',super:true,model:'goblin',box:[2.62,2.0,1.09],drive:'RWD',m:1460,power:770,wb:[1.54,1.10],track:[.805,.91],R:.36,cg:.40,I:[480,1950,2080],
   kS:[72000,76000],cS:[6400,6600],arb:[30000,17000],travel:.11,mu:[1.5,1.62],tq:[[900,380],[2500,540],[4500,655],[6500,690],[7600,665],[8500,610],[9000,300]],red:8500,idle:950,gears:[3.05,2.1,1.6,1.28,1.05,.86,.71],fd:3.75,shift:.05,brake:[6200,3700],hb:5200,lsd:2000,steer:.78,cd:.37,cl:[1.0,1.45],ie:.17,
   desc:'Mid-engined V12, rear-wheel drive. Slides whenever you ask it to.'},
- solenne:{id:'solenne',name:'Solenne H1',cls:'Hypercar',super:true,model:'hyper',drive:'AWD',rear:.7,m:1540,power:1010,wb:[1.49,1.46],track:[.83,.87],R:.322,cg:.38,I:[520,2250,2400],
+ solenne:{id:'solenne',name:'Solenne H1',cls:'Hypercar',super:true,model:'hyper',box:[2.28,2.29,1.04],drive:'AWD',rear:.7,m:1540,power:1010,wb:[1.49,1.46],track:[.83,.87],R:.322,cg:.38,I:[520,2250,2400],
   kS:[82000,84000],cS:[7300,7400],arb:[30000,21000],travel:.1,mu:[1.6,1.66],tq:[[900,760],[2500,900],[4500,940],[6500,930],[7800,900],[8400,820],[8800,350]],red:8300,idle:950,gears:[2.75,1.95,1.5,1.2,.98,.8,.66],fd:3.35,shift:.04,brake:[6900,4200],hb:5600,lsd:1800,steer:.74,cd:.36,cl:[1.5,1.95],ie:.17,
   desc:'All-wheel drive hybrid. The most grip and the most speed.'}
 };
@@ -59,9 +59,9 @@ export class Car{
   // nitro: a tank that sliding refills quickly and time refills slowly
   const nb=inp.nitro&&this.nitro>0&&inp.throttle>.2&&this.gear>0;this.na=damp(this.na,nb?1:0,nb?9:6,dt);if(nb)this.nitro=Math.max(0,this.nitro-dt/(3.2*(S.tank||1)));else this.nitro=Math.min(1,this.nitro+dt*(.05+(this.dr&&Math.abs(an)>.2?.26*Math.min(1,sp/25):0)));
   // steering: limited by speed, with castor that turns the wheels towards the direction of travel
-  const lim=this.as.steer?Math.min(S.steer,Math.atan((S.wb[0]+S.wb[1])*13/Math.max(sp*sp,9))+.17):lerp(S.steer,.13,clamp((sp-4)/46,0,1)**.62);
+  const lim=this.as.steer?Math.min(this.dr?S.steer:.4,Math.atan((S.wb[0]+S.wb[1])*13/Math.max(sp*sp,9))+.2):lerp(S.steer,.13,clamp((sp-4)/46,0,1)**.62);
   const ab=Math.abs(this.beta),into=inp.steer*this.beta<0;let tgt=inp.steer*lim*(this.as.steer&&into&&vf>3?1-clamp((ab-.42)/.3,0,1)*1.5:1);if(this.as.steer&&vf>3)tgt+=clamp(this.beta*.92-wy_*.10,-.78,.78)*clamp((sp-3)/6,0,1); // self-aligning
-  tgt=clamp(tgt,-S.steer,S.steer);this.steer=damp(this.steer,tgt,inp.analog?20:Math.abs(this.beta)>.2?18:13,dt);
+  tgt=clamp(tgt,-S.steer,S.steer);this.steer=damp(this.steer,tgt,inp.analog?26:Math.abs(this.beta)>.2?20:22,dt);
   // gearbox
   let th=inp.throttle,br=inp.brake;let rev=this.gear===-1;
   if(this.auto){if(vf<1&&br>.1&&th<.05&&!inp.hb){if(!rev&&sp<1.2)this.gear=-1}else if(rev&&th>.1&&vf>-1.5)this.gear=1;if(this.gear===-1){const t=th;th=br;br=t}rev=this.gear===-1}
@@ -73,6 +73,8 @@ export class Car{
   const eg=(inp.clutch||this.sh>0)?0:clamp((this.oe*9.549-600)/1100,0,1);const cap=Math.max(...S.tq.map(a=>a[1]))*2.3*eg;let Tc=clamp((this.oe-ot)*70/(1+70*dt*(1/S.ie+ratio*ratio/(1.7*dr.length))),-cap,cap);
   // traction: full launch control on the supercars, looser while drifting so the wheels can spin
   let ks=0;for(const i of dr)ks=Math.max(ks,this.wh[i].ka);if(Tc>0){const lim=this.as.tc&&!this.dr?.11:this.as.drift?(this.dr?.34:.12):9;if(ks>lim)Tc*=clamp(1-(ks-lim)*9,.12,1);if(this.dr&&S.super&&!inp.nitro)Tc*=1-(S.rear?.62:.45)*clamp((sp-22)/14,0,1)*clamp(Math.abs(an)/.35,0,1)}
+  // outside a drift the driven wheels never get more torque than the tyres can hold, so the car launches straight instead of spinning up
+  if(this.as.drift&&!this.dr&&Tc>0&&ratio){let hold=0;for(const i of dr){const W=this.wh[i],e=W.f?0:1;hold+=Math.max(W.fz,S.m*1.6)*S.mu[e]*S.R}Tc=Math.min(Tc,hold*1.02/(Math.abs(ratio)*.92)*clamp(1-(ks-.1)*8,.1,1))}
   this.dbg=[Te,Tc];this.oe=Math.max(40,this.oe+(Te-Tc)/S.ie*dt);this.rpm=this.oe*9.549;this.thr=th;
   const Td=Tc*ratio/dr.length*.92,TD=[Td,Td];if(S.rear){TD[0]=Td*2*(1-S.rear);TD[1]=Td*2*S.rear}
   // forces
@@ -120,9 +122,9 @@ export class Car{
    if(at!==null){const want=this.wc+clamp((at-an)*4.6,-2.3-this.ft*2.4,2.3+this.ft*2.4);const q=clamp((want-wy_)*9,-11,11)*S.I[1]*k*clamp((sp-5)/6,0,1);Tx+=ax*q;Ty+=ay*q;Tz+=az*q}}
   // Turn-in: extra bite the way the driver points the wheels. The car is pushed across its path and turned with it, so grip corners and
   // slides both follow the key. It fades out at walking pace, in the air and when the car is already far sideways.
-  if(!this.air&&!this.stick&&sp>4&&vf>0&&this.as.steer){const k=clamp((sp-4)/8,0,1)*clamp((.95-Math.abs(an))/.25,0,1)*Math.min(1,load/(S.m*6)),want=inp.steer*S.m*k*(this.dr?(inp.steer*this.ds>0?7:3.5):TURN);
+  if(!this.air&&!this.stick&&sp>4&&vf>0&&this.as.steer){const k=clamp((sp-3)/6,0,1)*clamp((.95-Math.abs(an))/.25,0,1)*Math.min(1,load/(S.m*6)),want=inp.steer*S.m*k*(this.dr?(inp.steer*this.ds>0?7:3.5):TURN);
    const lx=ay*v[2]-az*v[1],ly=az*v[0]-ax*v[2],lz=ax*v[1]-ay*v[0],l=want/(Math.hypot(lx,ly,lz)||1);Fx+=lx*l;Fy+=ly*l;Fz+=lz*l;
-   if(!this.dr){const q=clamp((this.wc+this.beta*2.2-wy_)*5,-6,6)*S.I[1]*k*Math.abs(inp.steer);Tx+=ax*q;Ty+=ay*q;Tz+=az*q}}
+   if(!this.dr){const q=clamp((this.wc+this.beta*2.6-wy_)*8,-12,12)*S.I[1]*k*Math.abs(inp.steer);Tx+=ax*q;Ty+=ay*q;Tz+=az*q}}
   if(!D3&&uy<.8){let l=Math.hypot(uz,ux),gx=-uz,gz=ux;if(l<.05){gx=fx;gz=fz;l=1}const k=S.I[1]*(14+34*(.8-uy))/l,D=S.I[1]*5;Tx+=gx*k-w[0]*D;Tz+=gz*k-w[2]*D}
   if(D3){const f=this.xf||(this.xf={F:[0,0,0],T:[0,0,0]});world.stunt(this,inp,dt,f);Fx+=f.F[0];Fy+=f.F[1];Fz+=f.F[2];Tx+=f.T[0];Ty+=f.T[1];Tz+=f.T[2]}
   // integrate
@@ -133,11 +135,13 @@ export class Car{
   if(sp<.35&&th<.05&&!this.air){v[0]*=.96;v[2]*=.96;w[1]*=.95}
   p[0]+=v[0]*dt;p[1]+=v[1]*dt;p[2]+=v[2]*dt;
   const Q=this.q,h=dt*.5,x=Q[0],y=Q[1],z=Q[2],W=Q[3];Q[0]+=h*(w[0]*W+w[1]*z-w[2]*y);Q[1]+=h*(w[1]*W+w[2]*x-w[0]*z);Q[2]+=h*(w[2]*W+w[0]*y-w[1]*x);Q[3]+=h*(-w[0]*x-w[1]*y-w[2]*z);const n=1/Math.hypot(...Q);for(let i=0;i<4;i++)Q[i]*=n;
-  this.rot();D3?world.walls(this,dt):this.walls(world,dt)}
- walls(world,dt){const S=this.s,R=this.R,p=this.p,v=this.v,w=this.w;this.scrape=0;const hl=2.05,hw=.86;
-  for(let i=0;i<4;i++){const a=i<2?hl:-hl,b=i%2?hw:-hw;const wx=R[0]*b+R[2]*a,wz=R[6]*b+R[8]*a;const h=world.wall?.(p[0]+wx,p[2]+wz,this.wh[i]);if(!h)continue;
-   const[nx,nz,d]=h;p[0]+=nx*d*.6;p[2]+=nz*d*.6;const cvx=v[0]+w[1]*wz,cvz=v[2]-w[1]*wx,vn=cvx*nx+cvz*nz;if(vn>=0)continue;
-   const rn=wz*nx-wx*nz,K=1/S.m+rn*rn/S.I[1];const j=-(1.12)*vn/K;const tx=-nz,tz=nx,vt=cvx*tx+cvz*tz,rt=wz*tx-wx*tz,Kt=1/S.m+rt*rt/S.I[1];const jt=clamp(-vt/Kt,-.18*j,.18*j);
+  this.rot();D3?world.walls(this,dt):this.walls(world,dt);this.slideOff(dt);if(D3)world.hold(this,dt)}
+ // nose against a barrier with the gas down: the car is turned until it slides along the wall instead of standing in it
+ slideOff(dt){if(!this.wn||this.wallT<=0||this.thr<.2||this.gear<0||this.stick)return;const[nx,ny,nz,tx,ty,tz]=this.wn;const R=this.R,w=this.w,f=R[2]*nx+R[5]*ny+R[8]*nz,l=R[0]*nx+R[3]*ny+R[6]*nz;if(f>-.03)return;const d=f<-.85?Math.sign(R[0]*tx+R[3]*ty+R[6]*tz)||1:Math.sign(l)||1,yr=w[0]*R[1]+w[1]*R[4]+w[2]*R[7],want=d*Math.min(2.1,.4+2.4*-f),m=this.speed<9?1:Math.min(1,dt*30),a=(want-yr)*m;w[0]+=R[1]*a;w[1]+=R[4]*a;w[2]+=R[7]*a}
+ walls(world,dt){const S=this.s,R=this.R,p=this.p,v=this.v,w=this.w;this.scrape=0;this.wallT=Math.max(0,(this.wallT||0)-dt);const[bf,bb,hw]=S.box;
+  for(let i=0;i<4;i++){const a=i<2?bf:-bb,b=i%2?hw:-hw;const wx=R[0]*b+R[2]*a,wz=R[6]*b+R[8]*a;const h=world.wall?.(p[0]+wx,p[2]+wz,this.wh[i]);if(!h)continue;
+   const[nx,nz,d]=h,k=Math.min(d*.6,.5);p[0]+=nx*k;p[2]+=nz*k;this.wallT=.25;if(i<2){const g=world.way||1;this.wn=[nx,0,nz,h[3]*g,0,h[4]*g]}const cvx=v[0]+w[1]*wz,cvz=v[2]-w[1]*wx,vn=cvx*nx+cvz*nz;if(vn>=0)continue;
+   const rn=wz*nx-wx*nz,K=1/S.m+rn*rn/S.I[1];const j=-(1.2)*vn/K;const tx=-nz,tz=nx,vt=cvx*tx+cvz*tz,rt=wz*tx-wx*tz,Kt=1/S.m+rt*rt/S.I[1];const jt=clamp(-vt/Kt,-.18*j,.18*j);
    v[0]+=(nx*j+tx*jt)/S.m;v[2]+=(nz*j+tz*jt)/S.m;w[1]+=(rn*j+rt*jt)/S.I[1];this.scrape=Math.max(this.scrape,Math.abs(vt));if(-vn>this.hit)this.hit=-vn;this.hp=[p[0]+wx,p[1],p[2]+wz]}
  }
 }

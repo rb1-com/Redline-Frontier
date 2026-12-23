@@ -25,18 +25,18 @@ if(LITE){// straight to the screen: tone mapping happens after fog, inside each 
  THREE.ShaderChunk.fog_pars_fragment=THREE.ShaderChunk.fog_pars_fragment.replace('uniform vec3 fogColor;','uniform vec3 fogColor;uniform vec3 uFogC;');
  THREE.ShaderChunk.fog_fragment=THREE.ShaderChunk.fog_fragment.replace('vec3 fc=fogColor','vec3 fc=uFogC');
  const fog=THREE.ShaderChunk.fog_fragment;THREE.ShaderChunk.fog_fragment='';THREE.ShaderChunk.tonemapping_fragment=fog+'\n'+THREE.ShaderChunk.tonemapping_fragment;
- THREE.ShaderChunk.tonemapping_pars_fragment=THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',`vec3 CustomToneMapping(vec3 color){color*=toneMappingExposure*1.02;color=clamp((color*(2.51*color+.03))/(color*(2.43*color+.59)+.14),0.,1.);float l=dot(color,vec3(.2126,.7152,.0722));color=mix(vec3(l),color,1.1);return color*mix(vec3(.96,.96,1.03),vec3(1.03,1.,.96),l);}`)}
+ THREE.ShaderChunk.tonemapping_pars_fragment=THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',`vec3 CustomToneMapping(vec3 color){color*=toneMappingExposure*1.02;color=clamp((color*(2.51*color+.03))/(color*(2.43*color+.59)+.14),0.,1.);float l=dot(color,vec3(.2126,.7152,.0722));color=mix(vec3(l),color,1.2);color=mix(color,color*color*(3.-2.*color),.34);return max(color*mix(vec3(.93,.94,1.07),vec3(1.05,1.,.94),smoothstep(.1,.8,l)),0.);}`)}
 const patched=new WeakSet();
 export function fogPatch(scene){scene.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const m of ms){if(patched.has(m)||m.fog===false||m.isShaderMaterial)continue;patched.add(m);
   const p=Object.hasOwn(m,'onBeforeCompile')?m.onBeforeCompile:null;m.onBeforeCompile=(s,r)=>{Object.assign(s.uniforms,fogU);p&&p.call(m,s,r)};const key=p?p.toString().length+':'+m.uuid:'';m.customProgramCacheKey=()=>key;m.needsUpdate=true}})}
 
 export const WEATHER={
  shop:{name:'Workshop',hdr:'shop',rot:130*Math.PI/180,sun:0xe9ecff,sunI:1.1,el:74,env:.62,bg:.4,fog:0x1a1d33,sunFog:0x000000,den:0,exp:LITE?1:1.35,wet:0,grip:1,lift:[.004,.004,.016],gain:[1,.99,1.03],sat:1.04},
- golden:{name:'Golden hour',hdr:'golden',sun:0xffb066,sunI:5.2,el:13,env:1.0,bg:.85,fog:0xd9a98a,sunFog:0xff9440,den:.00085,exp:1.12,wet:.12,grip:1,lift:[.012,.006,.018],gain:[1.05,1,.95],sat:1.08},
- day:{name:'Clear',hdr:'day',sun:0xfff1dc,sunI:5.2,el:42,env:.7,bg:.7,fog:0xb7cbe0,sunFog:0x554c3c,den:.0005,exp:.92,wet:0,grip:1,lift:[0,.004,.012],gain:[1.02,1,.98],sat:1.08},
+ golden:{name:'Golden hour',hdr:'golden',sun:0xffb066,sunI:5.2,el:13,env:1.0,bg:.85,fog:0xc08a70,sunFog:0xff8a34,den:.0007,exp:1.1,wet:.26,grip:1,lift:[.012,.006,.018],gain:[1.05,1,.95],sat:1.08},
+ day:{name:'Clear',hdr:'day',sun:0xfff1dc,sunI:5.2,el:42,env:.7,bg:.7,fog:0x9dbbdc,sunFog:0x665840,den:.00042,exp:.92,wet:0,grip:1,lift:[0,.004,.012],gain:[1.02,1,.98],sat:1.08},
  overcast:{name:'Mist',hdr:'overcast',sun:0xdfe6f0,sunI:1.1,el:50,env:.95,bg:.8,fog:0xb4bcc8,sunFog:0x101010,den:.0032,exp:1,wet:.45,grip:.86,lift:[0,.004,.012],gain:[.98,1,1.04],sat:.95},
  rain:{name:'Rain',hdr:'overcast',sun:0xc8d4e6,sunI:.6,el:55,env:.62,bg:.5,fog:0x7f8a9c,sunFog:0x050505,den:.0036,exp:.98,wet:1,grip:.72,rain:1,lift:[0,.004,.014],gain:[.95,1,1.06],sat:.9},
- dusk:{name:'Blue hour',hdr:'dusk',sun:0xff9a86,sunI:1.4,el:7,env:.55,bg:.6,fog:0x6a6a96,sunFog:0x9a4a5a,den:.0012,exp:1.05,wet:.2,grip:.98,night:.6,lift:[.01,.008,.028],gain:[1,.97,1.06],sat:1.02},
+ dusk:{name:'Blue hour',hdr:'dusk',sun:0xff9468,sunI:3.4,el:9,env:.62,bg:.62,fog:0x4a4680,sunFog:0xd0604a,den:.00085,exp:1.08,wet:.42,grip:.98,night:.6,lift:[.01,.008,.028],gain:[1,.97,1.06],sat:1.02},
  night:{name:'Night',hdr:'dusk',sun:0x9db4e8,sunI:.42,el:38,env:.09,bg:.05,fog:0x0b1020,sunFog:0x080c18,den:.0012,exp:1.15,wet:.35,grip:.95,night:1,lift:[.004,.006,.02],gain:[.98,1,1.06],sat:.95},
 };
 const Final={uniforms:{tDiffuse:{value:null},uT:{value:0},uLift:{value:new THREE.Vector3()},uGain:{value:new THREE.Vector3(1,1,1)},uSat:{value:1},uExp:{value:1},uSun:{value:new THREE.Vector3()},uRay:{value:0},uSpeed:{value:0},uRain:{value:0},uAsp:{value:1.7}},

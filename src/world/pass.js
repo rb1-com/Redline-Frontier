@@ -29,7 +29,7 @@ export class Pass{
    if(at>HALF){out.mu=.72;out.rr=.05;out.k=1;out.y+=noise(x*2.1,z*2.1)*.02-.02}else{out.mu=1;out.rr=.012;out.k=0}}
   else{const h=this.height(x,z,o.i),q=.7,a=this.height(x+q,z,o.i),b=this.height(x,z+q,o.i);let nx=(h-a)/q,nz=(h-b)/q;const l=1/Math.hypot(nx,1,nz);out.nx=nx*l;out.ny=l;out.nz=nz*l;out.y=h;out.mu=.5;out.rr=.12;out.k=2}}
  // barrier: returns push normal and depth
- wall(x,z,w){const o=this.track.project(x,z,w.hint);const L=HALF+SH-.35;if(o.t>L){return[-Math.cos(o.h),Math.sin(o.h),o.t-L]}if(o.t<-L)return[Math.cos(o.h),-Math.sin(o.h),-L-o.t];return null}
+ wall(x,z,w){const o=this.track.project(x,z,w.hint);const L=HALF+SH-.35;if(o.t>L){return[-Math.cos(o.h),Math.sin(o.h),o.t-L,Math.sin(o.h),Math.cos(o.h)]}if(o.t<-L)return[Math.cos(o.h),-Math.sin(o.h),-L-o.t,Math.sin(o.h),Math.cos(o.h)];return null}
  async build(gfx,prog=()=>{}){this.gfx=gfx;this.prep();prog(.1,'Shaping the mountain');await 0;
   this.sideInfo();this.road();this.terrain();prog(.35,'Laying the road');await new Promise(r=>setTimeout(r));
   this.barriers();this.peaks();this.gallery();prog(.5,'Planting the forest');await new Promise(r=>setTimeout(r));
