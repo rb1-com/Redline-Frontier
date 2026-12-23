@@ -4,6 +4,10 @@ export const S={...structuredClone(D),...(s||{})};S.set={...D.set,...S.set};S.pa
 // the circuits were rebuilt: ghosts from the old roads no longer fit them, so only their times are kept, in S.old
 if(S.geo!==3){for(const n of['best','friends'])for(const k in S[n])if(/^(skyline|lagoon|twins|docks|works)\|/.test(k)){if(n==='best')(S.old||(S.old={}))[k]={time:S[n][k].time,score:S[n][k].score,pos:S[n][k].pos};delete S[n][k]}S.geo=3}
 delete S.street;if(!['kestrel','solenne','rf180','strada'].includes(S.car))S.car='kestrel';
+// new players get a made-up name; they can change it in Profile
+const A=['Swift','Turbo','Drifty','Lucky','Midnight','Rapid','Silver','Wild','Neon','Dusty','Royal','Sharp','Velvet','Rogue','Sunny','Loud'],B=['Falcon','Fox','Comet','Badger','Viper','Otter','Rocket','Lynx','Raven','Moose','Shark','Panda','Wolf','Gecko','Tiger','Hornet'];
+export const randomName=()=>{const r=a=>a[Math.random()*a.length|0];return`${r(A)}${r(B)}${10+(Math.random()*90|0)}`};
+if(!S.name||S.name==='Driver'){S.name=randomName();try{localStorage.setItem(K,JSON.stringify(S))}catch{}}
 export function save(){try{localStorage.setItem(K,JSON.stringify(S));return true}catch{return false}}
 export const bestKey=(r,m)=>r+'|'+m;
 export const better=(m,a,b)=>!b||(m==='drift'?a.score>b.score:m==='race'?(a.pos<b.pos||a.pos===b.pos&&a.time<b.time):a.time<b.time);

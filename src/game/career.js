@@ -1,5 +1,5 @@
 // Experience, credits, challenges and records. Everything is kept in this browser only.
-import {S,save,bestKey} from './store.js';import {LEVELS,medal,goals,routeOf} from './routes.js';import {NAMES} from './rivals.js';import {fmtInt} from '../core/util.js';
+import {S,save,bestKey} from './store.js';import {LEVELS,medal,routeOf} from './routes.js';import {fmtInt} from '../core/util.js';
 export const lvKey=i=>{const l=LEVELS[i];return bestKey(l.r,l.m)+(l.m==='race'?'|'+i:'')};
 export const lvMedal=i=>{const l=LEVELS[i];return medal(l.r,l.m,S.best[lvKey(i)],l)};
 const need=l=>300+(l-1)*120;
@@ -15,5 +15,3 @@ export function award(o,res){const st=S.st,before=rank(),lv=o.level!=null?LEVELS
  S.xp+=xp;S.cr+=cr;S.log=[{r:o.route,m:o.mode,t:+res.time.toFixed(3),s:res.score|0,p:o.mode==='race'||tg?res.pos:0,g:m,d:Date.now(),c:res.run.car},...S.log].slice(0,12);save();const after=rank();return{xp,cr,ch,medal:m,up:after.l>before.l?after.l:0}}
 export const UP={e:['Engine','More power',3],g:['Tyres','More grip',3],n:['Nitro tank','Lasts longer',3]};export const price=l=>[800,1800,3500][l];
 export function buy(id,k){const u=S.up[id]||(S.up[id]={}),l=u[k]||0;if(l>=3||S.cr<price(l))return false;S.cr-=price(l);u[k]=l+1;save();return true}
-// the game's own drivers on every course, scaled from a recorded lap, with the player slotted in
-export function board(id,mode,pace){const P=pace[bestKey(id,'time')]||{},T=Math.min(...Object.values(P).map(p=>p.time)),r=routeOf(id);let h=7;for(const c of id+mode)h=(h*33+c.charCodeAt(0))>>>0;const L=NAMES.map((n,i)=>{h=(Math.imul(h,1664525)+1013904223)>>>0;const k=.99-i*.034-(h>>>20)/4096*.02;return{n:NAMES[(i+(id.length*3))%NAMES.length],v:mode==='drift'?Math.round(goals(id,'drift')[2]*(1.25-i*.14)/10)*10:T/k}});const b=S.best[bestKey(id,mode)];if(b)L.push({n:S.name==='Driver'?'You':S.name,v:mode==='drift'?b.score:b.time,me:true});return L.sort((a,b)=>mode==='drift'?b.v-a.v:a.v-b.v)}

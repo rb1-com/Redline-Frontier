@@ -105,3 +105,7 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,t
 #keys.air button{min-height:44px;font-size:17px}#keys.air button:nth-child(-n+2){background:rgba(74,60,122,.85);color:#fff}#keys.air button.dn_{background:var(--or);color:#171a33}
 @media(pointer:coarse){#keys{gap:9px;bottom:12px}#keys button{min-height:58px;padding:6px 16px;font-size:15px}#keys kbd,#keys .hd{display:none}}
 @media(max-width:900px){#keys{max-width:calc(100vw - 250px)}#keys button{font-size:12px;padding-right:8px;gap:5px}}
+
+.beta{flex:none;align-self:center;margin-left:calc(-1*clamp(4px,1.6vw,26px));padding:3px 9px;border-radius:5px;background:rgba(183,164,238,.2);color:#d6caf7;font-size:13px;font-weight:600;white-space:nowrap}.ft .note{margin-left:auto;font-style:normal;color:#d6caf7;font-weight:600}.ft .note+*{margin-left:0!important}
+@media(max-width:1180px){.pg .beta{display:none}}
+@media(max-width:700px){.ft span{display:none}}

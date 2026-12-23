@@ -1,5 +1,7 @@
 # Redline Frontier
 
+**Very hard beta, version 1. Test only, not final.** Expect bugs, unfinished parts and a steep difficulty.
+
 A browser racing game: stunt circuits, drifting, dirt bikes and downhill mountain biking. Built with Three.js and Vite.
 
 Play it: https://rb1-com.github.io/redline.github.io/
