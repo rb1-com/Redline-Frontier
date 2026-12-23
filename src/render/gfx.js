@@ -1,4 +1,4 @@
-import {LITE} from '../core/quality.js';
+import {LITE,SLOW} from '../core/quality.js';
 // Renderer, sky, sun, fog and post-processing.
 import * as THREE from 'three';
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js';
@@ -77,7 +77,7 @@ export class Gfx{
  }
  setQuality(q){this.q=q;const c={lite:[1,1024,0],low:[.6,1024,0],medium:[.85,2048,2],high:[1,3072,4],ultra:[1.5,4096,4]}[q];this.base=c[0];this.sun.shadow.mapSize.set(c[1],c[1]);this.sun.shadow.map?.dispose();this.sun.shadow.map=null;
   if(LITE)return this.resize();for(const t of[this.comp.renderTarget1,this.comp.renderTarget2]){t.samples=c[2];t.dispose()}this.resize()}
- resize(){const w=Math.max(innerWidth,320),h=Math.max(innerHeight,240);this.cam.aspect=w/h;this.cam.updateProjectionMatrix();const pr=LITE?Math.min(devicePixelRatio,Math.sqrt(1.05e6/(w*h)))*this.dyn:Math.min(devicePixelRatio,2)*.75*this.base*this.dyn;
+ resize(){const w=Math.max(innerWidth,320),h=Math.max(innerHeight,240);this.cam.aspect=w/h;this.cam.updateProjectionMatrix();const pr=LITE?Math.min(devicePixelRatio,2,Math.sqrt((SLOW?1.3e6:3.2e6)/(w*h)))*this.dyn:Math.min(Math.min(devicePixelRatio,2)*this.base,Math.sqrt(5.6e6/(w*h)))*this.dyn;
   this.r.setPixelRatio(pr);this.r.setSize(w,h,false);if(LITE)return;this.comp.setPixelRatio(pr);this.comp.setSize(w,h);this.fin.uniforms.uAsp.value=w/h}
  adapt(dt){ // dynamic resolution: drop when many frames are late, climb back after a calm spell (single hiccups are ignored)
   const ms=dt*1000,lim=LITE?18.6:22;this.nf=(this.nf||0)+1;if(ms>lim)this.late=(this.late||0)+1;this.ac=(this.ac||0)+dt;if(this.ac<1.5)return;const f=(this.late||0)/this.nf;this.ac=this.nf=this.late=0;if(this.noAdapt)return;

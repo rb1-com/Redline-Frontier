@@ -7,7 +7,7 @@ for(const r of ROUTES)for(const id in CARS){if(process.argv[2]&&!process.argv[2]
   if(q.length>28){const a=q.shift();key=a[0];th=a[1];hb=a[2];br=a[3]}
   const la=6+sp*.45,A=T.at(o.s+d*la),vh=sp>3?Math.atan2(c.v[0],c.v[2]):Math.atan2(c.fwd[0],c.fwd[2]);const inside=clamp(Kat(o.s+d*la)*30,-1.3,1.3);const pe=W(Math.atan2(A.x+Math.cos(A.h)*inside*d-c.p[0],A.z-Math.sin(A.h)*inside*d-c.p[2])-vh);const want=2*Math.sin(pe)/la*sp,e=want-c.wc;
   let v=70;for(let m=0;m<70;m+=4){const k=Math.abs(Kat(o.s+d*m));v=Math.min(v,Math.sqrt(lat/Math.max(k,1e-3)+2*5.5*m))}
-  const kn=Kat(o.s+d*(4+sp*.25)),turn=Math.abs(kn)>.012;let nh=0;if(turn&&!c.dr&&sp>11&&Math.sign(want)===Math.sign(kn)&&cd<=0){nh=1;cd=0}
-  q.push([c.dr?(e>.13?1:e<-.13?-1:0):(nh?Math.sign(kn):Math.abs(e)>.1?Math.sign(e):0),sp<v?1:c.dr&&sp<v*1.12?.0+(Math.floor(t*6)%2):0,nh,sp>v*1.12+1?1:0]);
+  const kn=Kat(o.s+d*(4+sp*.25)),turn=Math.abs(kn)>.012;let nh=0;if(c.dr&&(turn||Math.abs(Kat(o.s+d*sp*.7))>.012))nh=2;if(turn&&!c.dr&&sp>11&&Math.sign(want)===Math.sign(kn)&&cd<=0){nh=1;cd=0}
+  q.push([c.dr?(e>.13?1:e<-.13?-1:0):(nh===1?Math.sign(kn):Math.abs(e)>.1?Math.sign(e):0),sp<v?1:c.dr&&sp<v*1.12?.0+(Math.floor(t*6)%2):0,nh,sp>v*1.12+1?1:0]);
   st+=((key)-st)*(1-Math.exp(-(key?7.5:13)*H));c.hit=0;c.step(H,{throttle:th,brake:br,steer:st,hb:!!hb},P);if(c.hit>3.2){hits++;hs.push(pr|0)}S.step(H,c,true);t+=H;if(Math.abs(o.k)>.012){ct+=H;if(Math.abs(c.beta)>.2)dt+=H}if(Math.abs(c.beta)>.2)cur+=H;else if(cur){if(cur>.6)runs.push(cur);cur=0}}
  S.bank();console.log(r.id.padEnd(9),id.padEnd(8),t.toFixed(1)+'s','crashes',hits,'corner time sliding',(100*dt/ct).toFixed(0)+'%','longest',Math.max(0,...runs).toFixed(1)+'s','score',S.total,hs.slice(0,6).join())}

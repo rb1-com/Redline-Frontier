@@ -18,7 +18,7 @@ npm run dev
 Then open http://localhost:5180. Friend rooms and online Tag need this version, because GitHub Pages cannot run the room server.
 
 ## Controls
-W A S D drive, Space handbrake, Shift nitro (wheelie on bikes), C view, R reset on the spot, Esc pause. In the air on a bike, hold S for a backflip or W for a frontflip.
+W A S D drive, hold Space to drift, Shift nitro (wheelie on bikes), C view, R reset on the spot, Esc pause. In the air on a bike, hold S for a backflip or W for a frontflip.
 
 ## Credits
 Models, sounds, textures and the font are by their own authors under Creative Commons and open licences. See [ASSETS.md](ASSETS.md).

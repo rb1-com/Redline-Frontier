@@ -20,7 +20,7 @@ export const LEVELS=[
  {ch:0,r:'cedar',m:'time',name:'First Drive',tip:'Brake before the hairpins, then use full throttle once the car points at the exit.'},
  {ch:0,r:'pine',m:'time',name:'Dirt School',tip:'Let the bike fly off the lip and land on the down slope. W lifts the nose, S drops it.'},
  {ch:0,r:'twins',m:'race',n:3,k:.80,name:'Loop the Loop',tip:'Stay on the boost pads before each loop and hold the throttle all the way round.'},
- {ch:1,r:'cedar',m:'drift',name:'Side On',tip:'Tap Space with the wheel turned, then keep the throttle down and steer to hold the slide.'},
+ {ch:1,r:'cedar',m:'drift',name:'Side On',tip:'Turn, then hold Space to slide. Steer to change the line, let go of Space to straighten up.'},
  {ch:1,r:'docks',m:'drift',goal:[5500,13000,23000],name:'Harbor Slide',tip:'Link one corner to the next. The multiplier only grows while the chain is alive.'},
  {ch:1,r:'works',m:'race',n:3,k:.84,name:'Shift Change',tip:'Short straights: brake late, turn once, and use nitro only when the car is straight.'},
  {ch:2,r:'pine',m:'race',n:5,k:.86,name:'Pinecrest Sprint',tip:'Ride high on the banked corners. They hold far more speed than the flat inside line.'},
@@ -43,7 +43,7 @@ export const LEVELS=[
  {ch:7,r:'pine',m:'clock',name:'Dirt Countdown',tip:'Flips are worth the most seconds. Only try one when the jump is long enough.'},
  {ch:7,r:'crown',m:'clock',name:'Three Loops to Go',tip:'Long flights pay well here. Use nitro on the climbs.'},
  {ch:8,r:'twins',m:'drift',name:'Tight and Twisty',tip:'Small, slow slides count too. Keep the chain alive for the multiplier.'},
- {ch:8,r:'lagoon',m:'drift',name:'Lagoon Slalom',tip:'Flick the car the other way before each swerve and let it swing across.'},
+ {ch:8,r:'lagoon',m:'drift',name:'Lagoon Slalom',tip:'Keep Space held and swing the wheel the other way: the slide swaps sides.'},
  {ch:8,r:'skyline',m:'drift',name:'Sideways Skyline',tip:'The esses are one long drift if you never lift.'},
  {ch:8,r:'crown',m:'drift',goal:[5000,14000,30000],name:'Crown Drifter',tip:'Save the biggest angle for the widest corners.'}];
 // Beat the clock: metres to reach for each medal, from how fast the course is
@@ -65,9 +65,9 @@ export class Driver{
  input(c,drift=0){const T=this.T,d=this.d,o=T.project(c.p[0],c.p[2],this.i??-1);this.i=o.i;const s=o.s,sp=c.speed,la=5+sp*.42;let k=0;for(let j=0;j<4;j++)k+=T.K[clamp(Math.round((s+d*(la*.6+j*4))/STEP),0,T.n-1)]*d/4;const off=clamp(k*38,-1.5,1.5)*d;const A=T.at(s+d*la);const x=A.x+Math.cos(A.h)*off,z=A.z-Math.sin(A.h)*off;const vh=Math.atan2(c.v[0],c.v[2]),fh=Math.atan2(c.fwd[0],c.fwd[2]);const th=Math.atan2(x-c.p[0],z-c.p[2]);const W=a=>Math.atan2(Math.sin(a),Math.cos(a));
   const D=this.D||(this.D=c.s.super?{vm:1.3,k:30,pe:5,d:.9,th:.012}:{vm:1.2,k:24,pe:6,d:1.5,th:.012});const v=this.V[clamp(o.i+d*2,0,T.n-1)]*(drift?D.vm:1);
   if(!drift){const e=W(th-fh);const lim=Math.min(c.s.steer,Math.atan((c.s.wb[0]+c.s.wb[1])*13/Math.max(sp*sp,9))+.185);return{steer:clamp(e*1.9/lim*.55,-1,1),throttle:sp<v?clamp((v-sp)*.6,.15,1)*(Math.abs(c.beta)>.16?.35:1):0,brake:sp>v+.6?clamp((sp-v)*.35,0,1):0,hb:false,analog:true}}
-  // drifting like a player: tap the handbrake into each corner, then steer tighter or wider to keep the slide on the road
+  // drifting like a player: hold the drift key through each corner and steer tighter or wider to keep the slide on the road
   const n=T.n,Kat=q=>{let k=0;for(let j=-3;j<=3;j++)k+=T.K[clamp(Math.round(q/STEP)+j,0,n-1)]*d/7;return k},la2=6+sp*.45,A2=T.at(s+d*la2),ins=clamp(Kat(s+d*la2)*30,-1.3,1.3)*d;const pe=W(Math.atan2(A2.x+Math.cos(A2.h)*ins-c.p[0],A2.z-Math.sin(A2.h)*ins-c.p[2])-(sp>3?vh:fh)),want=2*Math.sin(pe)/la2*sp,e=want-c.wc;
   const lat=c.s.mu[0]*9.81*.72*(D.g||.9);let vm=70;for(let m=0;m<70;m+=4)vm=Math.min(vm,Math.sqrt(lat/Math.max(Math.abs(Kat(s+d*m)),1e-3)+11*m));const kn=Kat(s+d*(4+sp*.25)),start=Math.abs(kn)>.012&&!c.dr&&sp>11&&want*kn>0;
   this.hT=start?.2:Math.max(0,(this.hT||0)-1/240);const key=c.dr&&!this.hT?(e>.1?1:e<-.1?-1:e*8):start||this.hT?Math.sign(kn):clamp(e*5,-1,1);this.ks=(this.ks||0)+(key-(this.ks||0))*(1-Math.exp(-8/240));this.pw=((this.pw||0)+1/240)%.33;
-  return{steer:this.ks,throttle:sp<vm?1:c.dr&&sp<vm*1.12&&this.pw>.16?1:0,brake:sp>vm*1.12+1?1:0,hb:start||this.hT>0,analog:false}}
+  return{steer:this.ks,throttle:sp<vm?1:c.dr&&sp<vm*1.12&&this.pw>.16?1:0,brake:sp>vm*1.12+1?1:0,hb:start||this.hT>0||c.dr>0&&(Math.abs(kn)>.009||Math.abs(Kat(s+d*sp*.7))>.012),analog:false}}
 }

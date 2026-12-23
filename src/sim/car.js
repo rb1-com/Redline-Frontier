@@ -2,6 +2,8 @@
 import {clamp,lerp,damp} from '../core/util.js';
 // a flying car comes down harder than real gravity, so jumps feel heavy and short
 export const FALL=14.5;
+// how hard the car bites when the wheel is turned without sliding, m/s2 on top of the tyres
+export const TURN=8.5;
 export const CARS={
  rf180:{id:'rf180',name:'RF-180SX',cls:'Drift coupe',model:'s13',drive:'RWD',m:1240,power:220,wb:[1.22,1.25],zoff:0,track:[.74,.735],R:.308,cg:.47,I:[430,1750,1880],
   kS:[34000,30000],cS:[3300,3000],arb:[14000,6000],travel:.17,mu:[1.02,1.0],tq:[[800,150],[2000,205],[3200,262],[4800,275],[6000,262],[7200,215],[7800,120]],red:7400,idle:900,gears:[3.32,1.9,1.31,1,.76],fd:4.08,shift:.16,brake:[3100,1700],hb:3200,lsd:900,steer:.82,cd:.36,cl:[.12,.2],ie:.17,
@@ -23,7 +25,7 @@ const grip=r=>mf(r*MFP[1])/MFP[0]*(r>1?lerp(1,1.06,clamp((r-1)/4,0,1)):1);
 export class Car{
  constructor(spec,setup={}){this.s={...spec,...setup};this.p=[0,0,0];this.q=[0,0,0,1];this.v=[0,0,0];this.w=[0,0,0];
   this.wh=[0,1,2,3].map(i=>({f:i<2,l:i%2===0,om:0,x:0,px:0,fz:0,al:0,ka:0,slip:0,rot:0,fx:0,fy:0,g:0,c:[0,0,0],hint:-1,surf:0,on:false}));
-  this.gear=1;this.oe=100;this.steer=0;this.sh=0;this.cl=1;this.nitro=0;this.na=0;this.dr=0;this.ds=1;this.da=0;this.ns=0;this.nt=0;this.ht=0;this.ft=0;this.co=0;this.fa=0;this.fb=0;this.fs=0;this.wc=0;this.dax=0;this.day=0;this.daz=0;this.stick=false;this.airT=0;this.hit=0;this.rpm=900;this.beta=0;this.auto=true;this.as={abs:true,tc:false,stab:false,steer:true};this.thr=0;this.R=new Float64Array(9);this.surf={y:0,nx:0,ny:1,nz:0,mu:1,rr:0,k:0};this.time=0}
+  this.gear=1;this.oe=100;this.steer=0;this.sh=0;this.cl=1;this.nitro=0;this.na=0;this.dr=0;this.ds=1;this.da=0;this.ns=0;this.nt=0;this.ht=0;this.ft=0;this.rl=0;this.co=0;this.wc=0;this.dax=0;this.day=0;this.daz=0;this.stick=false;this.airT=0;this.hit=0;this.rpm=900;this.beta=0;this.auto=true;this.as={abs:true,tc:false,stab:false,steer:true};this.thr=0;this.R=new Float64Array(9);this.surf={y:0,nx:0,ny:1,nz:0,mu:1,rr:0,k:0};this.time=0}
  place(x,y,z,h,pitch=0){this.p=[x,y+this.s.cg+.02,z];const c=Math.cos(h/2),s=Math.sin(h/2),cp=Math.cos(-pitch/2),sp=Math.sin(-pitch/2);this.q=[c*sp,s*cp,-s*sp,c*cp];this.v=[0,0,0];this.w=[0,0,0];this.gear=1;this.oe=100;this.steer=0;this.sh=0;this.dr=this.na=this.wc=this.dax=this.day=this.daz=0;this.stick=false;this.airT=0;this.ti=-1;for(const w of this.wh){w.om=0;w.x=w.px=.06;w.hint=-1}this.rot()}
  rot(){const[x,y,z,w]=this.q,R=this.R;R[0]=1-2*(y*y+z*z);R[1]=2*(x*y-z*w);R[2]=2*(x*z+y*w);R[3]=2*(x*y+z*w);R[4]=1-2*(x*x+z*z);R[5]=2*(y*z-x*w);R[6]=2*(x*z-y*w);R[7]=2*(y*z+x*w);R[8]=1-2*(x*x+y*y)}
  get fwd(){return[this.R[2],this.R[5],this.R[8]]}
@@ -38,23 +40,19 @@ export class Car{
   this.beta=sp>2?Math.atan2(vl,Math.abs(vf)):0;
   // yaw is measured about the car's own up axis on a stunt track, about the vertical on a normal road
   const ax=D3?ux:0,ay=D3?uy:1,az=D3?uz:0,wy_=w[0]*ax+w[1]*ay+w[2]*az;
-  // Drift state: started by the handbrake, a flick on the brakes or a big slide; ends when the car is straight again.
+  // Drift state: only the drift key (handbrake) starts it, and it lasts while that key is held. Steering and gas alone never slide the car.
   const an=-this.beta,go=!this.air&&sp>7&&vf>0&&!this.stick;const lean=inp.steer*Math.sign(an||1);
-  // While sliding, ds is the side and da the angle the car is settling at. Letting go of a key for a moment only relaxes it; the slide ends
-  // when the driver lifts off, holds opposite lock or leaves the wheel straight.
-  // Flick: hold one way, then swing to the other on the gas. fa is how long the first side was held, fb how long the new side has been.
-  const sd=Math.abs(inp.steer)>.75?Math.sign(inp.steer):0;if(sd&&sd!==this.fs){this.fa=this.fs?this.fb:0;this.fb=0;this.fs=sd}if(sd)this.fb+=dt;else{this.fg=(this.fg||0)+dt;if(this.fg>.45){this.fs=0;this.fa=this.fb=0}}if(sd)this.fg=0;
-  const flick=this.fa>.4&&this.fb>.1&&this.fb<.4&&inp.throttle>.3&&sp>12;
+  // While sliding, ds is the side and da the angle the car is settling at. Letting go of the drift key brings the car straight.
   this.ht=inp.hb&&this.dr?this.ht+dt:0;
   if(!go){this.dr=0}
-  else if(!this.dr){if((inp.hb&&Math.abs(inp.steer)>.25)||flick||(Math.abs(an)>(S.super?.2:.18)&&inp.throttle>.35)){this.dr=1;this.ds=Math.sign(Math.abs(an)>.12?an:inp.steer)||1;this.da=Math.abs(an);this.ns=0;this.nt=0;this.ft=0;if(flick){this.ft=.9;if(this.ds!==sd){this.da=0;this.ds=sd}}}}
-  else{const s=inp.steer*this.ds,full=(S.super?.84:.9)*clamp(1.14-sp/210,.72,1);
+  else if(!this.dr){if(inp.hb&&Math.abs(inp.steer)>.25){this.dr=1;this.ds=Math.sign(Math.abs(an)>.12?an:inp.steer)||1;this.da=Math.abs(an);this.ns=0;this.nt=0;this.ft=0;this.rl=0}}
+  else{const s=inp.steer*this.ds,full=(S.super?.66:.68)*clamp(1.12-sp/210,.74,1);
    this.ns=s>.06?Math.max(0,this.ns-dt*4):this.ns+dt;this.nt=inp.throttle>.3||inp.hb?Math.max(0,this.nt-dt*4):this.nt+dt;
-   this.co=s<-.6?this.co+dt:0; // how long the opposite way has been held: a tap corrects, a hold swings the car over
-   const keep=.62*clamp(1.9-this.ns,0,1);let t=s>=0?full*(keep+(1-keep)*s):full*(keep+s*1.5);t*=clamp(1.5-this.nt*1.6,0,1);if(inp.hb)t*=1.08;
-   this.da+=(t-this.da)*(1-Math.exp(-dt*(t>this.da?(this.ft>0?11:7):s<-.2?(this.co>.14?16:7):this.nt>.5?5:1.8)));
+   this.rl=inp.hb?0:this.rl+dt;this.co=s<-.6?this.co+dt:0; // how long the opposite way has been held: a tap corrects, a hold swings the car over
+   const keep=.6*clamp(1.45-this.ns,0,1);let t=s>=0?full*(keep+(1-keep)*s):full*(keep+s*1.5);t*=clamp(1.5-this.nt*1.6,0,1);if(this.rl>.12)t=0;
+   this.da+=(t-this.da)*(1-Math.exp(-dt*(this.rl>.12?6.5:t>this.da?(this.ft>0?11:7):s<-.2?(this.co>.14?16:7):this.nt>.5?6:2.8)));
    if(this.da<0){this.ds*=-1;this.da=-this.da;this.ns=0;this.ft=this.co>.14?.55:0;this.co=0}this.ft=Math.max(0,this.ft-dt);
-   if(!inp.hb&&Math.abs(an)<.1&&this.da<.12&&!(this.ft>0&&inp.throttle>.3))this.dr=0}
+   if(!inp.hb&&(Math.abs(an)<.1&&this.da<.12||this.rl>1.2))this.dr=0}
   // with the gas down the handbrake only starts the slide, then the engine carries it
   const hbk=!inp.hb?0:inp.throttle>.3?(this.dr?clamp(1.35-this.ht*2.6,0,1):sp<7?.12:1):1;
   if(sp>3){const c=((v[2]*this.dax-v[0]*this.daz)*ay+(v[1]*this.daz-v[2]*this.day)*ax+(v[0]*this.day-v[1]*this.dax)*az)/(sp*sp);this.wc+=(clamp(c,-2.5,2.5)-this.wc)*Math.min(1,dt*14)}else this.wc=0;
@@ -74,7 +72,7 @@ export class Car{
   let eng=1-clamp((9.549*this.oe-S.red)/120,0,1);let Te=this.torque(this.oe*9.549)*th*eng*(1+.5*this.na)-(14+this.oe*.045)*(1-th);if(this.oe*9.549<S.idle)Te+=(S.idle-this.oe*9.549)*.6;
   const eg=(inp.clutch||this.sh>0)?0:clamp((this.oe*9.549-600)/1100,0,1);const cap=Math.max(...S.tq.map(a=>a[1]))*2.3*eg;let Tc=clamp((this.oe-ot)*70/(1+70*dt*(1/S.ie+ratio*ratio/(1.7*dr.length))),-cap,cap);
   // traction: full launch control on the supercars, looser while drifting so the wheels can spin
-  let ks=0;for(const i of dr)ks=Math.max(ks,this.wh[i].ka);if(Tc>0){const lim=this.as.tc&&!this.dr?.11:this.as.drift?(this.dr?.34:S.super?.13:.26):9;if(ks>lim)Tc*=clamp(1-(ks-lim)*9,.12,1);if(this.dr&&S.super&&!inp.nitro)Tc*=1-(S.rear?.62:.45)*clamp((sp-22)/14,0,1)*clamp(Math.abs(an)/.35,0,1)}
+  let ks=0;for(const i of dr)ks=Math.max(ks,this.wh[i].ka);if(Tc>0){const lim=this.as.tc&&!this.dr?.11:this.as.drift?(this.dr?.34:.12):9;if(ks>lim)Tc*=clamp(1-(ks-lim)*9,.12,1);if(this.dr&&S.super&&!inp.nitro)Tc*=1-(S.rear?.62:.45)*clamp((sp-22)/14,0,1)*clamp(Math.abs(an)/.35,0,1)}
   this.dbg=[Te,Tc];this.oe=Math.max(40,this.oe+(Te-Tc)/S.ie*dt);this.rpm=this.oe*9.549;this.thr=th;
   const Td=Tc*ratio/dr.length*.92,TD=[Td,Td];if(S.rear){TD[0]=Td*2*(1-S.rear);TD[1]=Td*2*S.rear}
   // forces
@@ -118,8 +116,13 @@ export class Car{
   this.slip=maxS;this.load=load;
   if(this.as.stab&&!this.air){Ty-=w[1]*S.I[1]*1.1+this.beta*-S.I[1]*2.2*clamp(sp/10,0,1)}
   // Drift assist: a limited yaw push towards the angle the driver is asking for. Tyres still do the cornering.
-  if(this.as.drift&&!this.air&&sp>5&&vf>0){let at=null,k=1;if(this.dr){at=this.ds*this.da}else if(Math.abs(an)>.09){at=Math.sign(an)*.07;k=.7}
+  if(this.as.drift&&!this.air&&sp>5&&vf>0){let at=null,k=1;if(this.dr){at=this.ds*this.da}else if(Math.abs(an)>.07){at=Math.sign(an)*.05;k=1.3}
    if(at!==null){const want=this.wc+clamp((at-an)*4.6,-2.3-this.ft*2.4,2.3+this.ft*2.4);const q=clamp((want-wy_)*9,-11,11)*S.I[1]*k*clamp((sp-5)/6,0,1);Tx+=ax*q;Ty+=ay*q;Tz+=az*q}}
+  // Turn-in: extra bite the way the driver points the wheels. The car is pushed across its path and turned with it, so grip corners and
+  // slides both follow the key. It fades out at walking pace, in the air and when the car is already far sideways.
+  if(!this.air&&!this.stick&&sp>4&&vf>0&&this.as.steer){const k=clamp((sp-4)/8,0,1)*clamp((.95-Math.abs(an))/.25,0,1)*Math.min(1,load/(S.m*6)),want=inp.steer*S.m*k*(this.dr?(inp.steer*this.ds>0?7:3.5):TURN);
+   const lx=ay*v[2]-az*v[1],ly=az*v[0]-ax*v[2],lz=ax*v[1]-ay*v[0],l=want/(Math.hypot(lx,ly,lz)||1);Fx+=lx*l;Fy+=ly*l;Fz+=lz*l;
+   if(!this.dr){const q=clamp((this.wc+this.beta*2.2-wy_)*5,-6,6)*S.I[1]*k*Math.abs(inp.steer);Tx+=ax*q;Ty+=ay*q;Tz+=az*q}}
   if(!D3&&uy<.8){let l=Math.hypot(uz,ux),gx=-uz,gz=ux;if(l<.05){gx=fx;gz=fz;l=1}const k=S.I[1]*(14+34*(.8-uy))/l,D=S.I[1]*5;Tx+=gx*k-w[0]*D;Tz+=gz*k-w[2]*D}
   if(D3){const f=this.xf||(this.xf={F:[0,0,0],T:[0,0,0]});world.stunt(this,inp,dt,f);Fx+=f.F[0];Fy+=f.F[1];Fz+=f.F[2];Tx+=f.T[0];Ty+=f.T[1];Tz+=f.T[2]}
   // integrate
