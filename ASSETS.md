@@ -1,6 +1,8 @@
 # Assets and credits
 ## Models
 - Fictional supercar - V12 Goblin, ollitei, CC BY 4.0, https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786 (modified, plate blanked; Kestrel V12 in game)
+- RED VORTEX hypercar, arifxten3d, CC BY 4.0, https://sketchfab.com/3d-models/b309fd3321104879b353ab3ffe66baf2 (cut down, badges and lettering removed; Vortex R1 in game)
+- Ironvale GT 1969, TimBorozdin, CC BY 4.0, https://sketchfab.com/3d-models/0972a5201ec442488b154b883cf88aa8 (cut down; Ironvale GT in game)
 - Prototype Hypercar, Capocchixxx, CC BY 4.0, https://sketchfab.com/3d-models/d9f0e0852a544b088a286b4de6274006 (reduced; Solenne H1 in game)
 - Generic Sport Coupé Car, mmcworks, CC BY 4.0, https://sketchfab.com/3d-models/820a13c4831c41959ce75e6c2014e882 (modified)
 - 1992 Nissan Silvia S13, lstance, CC BY 4.0, https://sketchfab.com/3d-models/6fa8f1948f954e3b980b5e96f203815a (modified, badges removed)
@@ -11,14 +13,14 @@
 - Shutter 2, laurieannis, CC BY 4.0, https://sketchfab.com/3d-models/10b18e66783e47c08c1f1be5247a0eb9 (modified)
 - Trees, plants, rocks, lamp, textures and skies: Poly Haven, CC0
 ## Sounds (OpenGameArt)
-- Car Engine Loop 96kHz, 4s; Car tire squeal skid loop; Car Tire Skid Squealing: qubodup, CC BY 3.0 (edited; public/snd/drift.wav is made from them and from Strong Wind Blowing)
+- Car Engine Loop 96kHz, 4s; Car tire squeal skid loop; Car Tire Skid Squealing: qubodup, CC BY 3.0 (edited; public/snd/drift.flac is made from them and from Strong Wind Blowing)
 - Strong Wind Blowing: Flixberry Entertainment, CC BY 4.0 (edited)
 - racing car engine sound loops: domasx2, CC0. Crash Collision: qubodup, CC0. Car Sound Effects Pack: GGBotNet, CC0
 ## Downhill bike mode
 - XX century italian house, yarogor, CC BY 4.0, https://sketchfab.com/3d-models/4c0c8c1244b84e3b97288867f47f5f04 (windows and doors used, reduced)
 - Old wooden door (Low poly), DOMNIN, CC BY 4.0, https://sketchfab.com/3d-models/42dc92d448b14bb09a01d48ebcc9e6b3 (reduced)
 - Wooden Barrels 01, Wooden Crate 02: Poly Haven, CC0
-- Roue libre Campagnolo, Ludovic Péron, Wikimedia Commons, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Roue_libre_Campagnolo.oga (public/snd/hub.wav is an edited version under the same licence)
+- Roue libre Campagnolo, Ludovic Péron, Wikimedia Commons, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Roue_libre_Campagnolo.oga (public/snd/hub.flac is an edited version under the same licence)
 ## Motocross, docks and industrial circuits (Sketchfab, CC BY 4.0, modified)
 - 2 stroke dirt-bike, csharp122705, https://sketchfab.com/3d-models/703c2391f70c47bea4f86412c8b4738b (reduced, split into moving parts; Kaze MX250 in game)
 - Muddy motocross rider on dirt bike, chamytrd, https://sketchfab.com/3d-models/6072a0c06acc4e4d9ff99e71985137a0 (rider only, given a skeleton)
@@ -27,7 +29,7 @@
 - Cargo ship, hungry_drifter, https://sketchfab.com/3d-models/b7c97df584824ca682d26daabf401f87
 - Rare Earth Element Refinery, novusod, https://sketchfab.com/3d-models/41fc8f48094f4e74ae5cf9c1e915dead
 - Chemical tank, ixMkc1, https://sketchfab.com/3d-models/63c001e74ff5402fbcf1338479c9c0c5
-- Yamaha RX-100 accelerates to top speed, Wikimedia Commons, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Yamaha_RX-100_accelerates_to_top_speed.ogg (public/snd/moto_lo.wav and moto_hi.wav are edited versions under the same licence)
+- Yamaha RX-100 accelerates to top speed, Wikimedia Commons, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Yamaha_RX-100_accelerates_to_top_speed.ogg (public/snd/moto_lo.flac and moto_hi.flac are edited versions under the same licence)
 ## Garage and circuits
 - Autoshop 01 (garage panorama), Old Tyre, Barrel 01: Poly Haven, CC0
 ## Font
