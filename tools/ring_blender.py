@@ -86,10 +86,11 @@ def build(d,scene):
                 a0,a1=bp[q],bp[q+1]
                 row=[[pt(a,sd*a0[0],a0[1]),pt(a,sd*a1[0],a1[1])] for a in r]
                 m(mk,k).strip(row,us,[0,.7],[pt(a,sd*(HALF+.12),.3) for a in r])
+            e_=.09 if d.get('neon') else .045
             if not loop: # steel handrail on the wall
                 for hh in(1.12,):
                     for a,b in zip(r[:-1],r[1:]):
-                        m('trim',k).strip([[pt(e,sd*(HALF+.10),hh+.045),pt(e,sd*(HALF+.22),hh+.045)] for e in(a,b)],[0,1],[0,1],[pt(e,sd*(HALF+.16),hh) for e in(a,b)]);m('trim',k).strip([[pt(e,sd*(HALF+.10),hh-.045),pt(e,sd*(HALF+.10),hh+.045)] for e in(a,b)],[0,1],[0,1],[pt(e,sd*(HALF+.16),hh) for e in(a,b)])
+                        m('trim',k).strip([[pt(e,sd*(HALF+.10),hh+e_),pt(e,sd*(HALF+.22),hh+e_)] for e in(a,b)],[0,1],[0,1],[pt(e,sd*(HALF+.16),hh) for e in(a,b)]);m('trim',k).strip([[pt(e,sd*(HALF+.10),hh-e_),pt(e,sd*(HALF+.10),hh+e_)] for e in(a,b)],[0,1],[0,1],[pt(e,sd*(HALF+.16),hh) for e in(a,b)])
     # caps where the road stops for a jump
     for i in range(n):
         for a,b,s in((i,i+1,1),(i+1,i,-1)):
@@ -122,6 +123,15 @@ def build(d,scene):
                 if pv:
                     k.tube(pv[2],q[2],.24,8);k.tube(pv[0],q[2],.1);k.tube(pv[1],q[2],.1)
                 pv=q
+        if f['t']=='loop':# banked concrete foot on both sides, so the loop stands on the ground instead of hanging over it
+            for lo_,hi_ in((a-22,a+34),(b-34,b+22)):
+                r=[i for i in range(lo_,hi_+1) if N[i%n].y>.86 and F[i%n]!=1]
+                if len(r)<2:continue
+                for sd in(1,-1):
+                    row=[]
+                    for i in r:
+                        p=pt(i,sd*(HALF+.30),-.12);q=pt(i,sd*(HALF+3.6),-.12);q.y=min(p.y-.5,max(floor(q.x,q.z)-.5,p.y-5.5));row.append([p,q])
+                    m('conc',a).strip(row,[i*2 for i in r],[0,4],[pt(i,0,-6) for i in r])
         def blocked(e,p,i):# does a leg from foot e to p cross the space cars use anywhere on the circuit
             near=[k for k in range(n) if (C[k].x-p.x)**2+(C[k].z-p.z)**2<6400]
             for q in range(0,38):
@@ -203,7 +213,8 @@ def build(d,scene):
             for q in range(1,4):m('trim',a+2).tube(pt(k,*inn[q]),pt(k,*inn[q+1]),.16,6)
             for sd in(-1,1):m('trim',a+2).tube(pt(k,sd*(HALF+.3),.9),pt(k,sd*(HALF+.3),4.3),.16,6);m('glow',a+2).box(pt(k+1,sd*(HALF-3.1),6.42),L[k%n]*.22,N[k%n]*.05,T[k%n]*1.1)
     for f in d['feat']:gantry(int(f['s0']/2)-14,'seat' if f['t']!='jump' else 'kerb') if f['t']!='tunnel' else None
-    for sd,o in((-1,6),(-1,30),(1,18)):# stepped stands with a thin roof
+    neon=d.get('neon')
+    for sd,o in(() if neon else((-1,6),(-1,30),(1,18))):# stepped stands with a thin roof
         i=(i0+o)%n;fw=T[i];lf=L[i]*sd;b=C[i]+lf*(HALF+7.5)
         for r in range(9):
             c=b+lf*(r*.95)+V((0,1.2+r*.55,0));m('conc',i).box(c-V((0,.6+r*.28,0)),lf*.475,V((0,.6+r*.28,0)),fw*19);m('seat',i).box(c+V((0,.28,0))+lf*.12,lf*.2,V((0,.24,0)),fw*18.4)
@@ -211,7 +222,7 @@ def build(d,scene):
         m('trim',i).box(b+lf*4+V((0,10.35,0)),lf*5.7+V((0,.8,0)),V((0,.07,0)),fw*19.6)
     masts=[]
     i=6
-    while i<n:
+    while i<n and not neon:
         if F[i]==0 and N[i].y>.9 and C[i].y<16:
             sd=1 if (i//40)%2 else -1;p=pt(i,sd*(HALF+2.7),0);gr=floor(p.x,p.z)
             if all((C[k].x-p.x)**2+(C[k].z-p.z)**2>58 for k in range(0,n,2)):

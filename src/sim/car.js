@@ -3,7 +3,7 @@ import {clamp,lerp,damp} from '../core/util.js';
 // a flying car comes down harder than real gravity, so jumps feel heavy and short
 export const FALL=14.5;
 // how hard the car bites when the wheel is turned without sliding, m/s2 on top of the tyres
-export const TURN=21;
+export const TURN=v=>v<58?28:Math.max(20,28-(v-58)*.22);
 export const CARS={
  rf180:{id:'rf180',name:'RF-180SX',cls:'Drift coupe',model:'s13',box:[2.17,2.29,.92],drive:'RWD',m:1240,power:220,wb:[1.22,1.25],zoff:0,track:[.74,.735],R:.308,cg:.47,I:[430,1750,1880],
   kS:[34000,30000],cS:[3300,3000],arb:[14000,6000],travel:.17,mu:[1.02,1.0],tq:[[800,150],[2000,205],[3200,262],[4800,275],[6000,262],[7200,215],[7800,120]],red:7400,idle:900,gears:[3.32,1.9,1.31,1,.76],fd:4.08,shift:.16,brake:[3100,1700],hb:3200,lsd:900,steer:.82,cd:.36,cl:[.12,.2],ie:.17,
@@ -16,8 +16,16 @@ export const CARS={
   desc:'Mid-engined V12, rear-wheel drive. Slides whenever you ask it to.'},
  solenne:{id:'solenne',name:'Solenne H1',cls:'Hypercar',super:true,model:'hyper',box:[2.28,2.29,1.04],drive:'AWD',rear:.7,m:1540,power:1010,wb:[1.49,1.46],track:[.83,.87],R:.322,cg:.38,I:[520,2250,2400],
   kS:[82000,84000],cS:[7300,7400],arb:[30000,21000],travel:.1,mu:[1.6,1.66],tq:[[900,760],[2500,900],[4500,940],[6500,930],[7800,900],[8400,820],[8800,350]],red:8300,idle:950,gears:[2.75,1.95,1.5,1.2,.98,.8,.66],fd:3.35,shift:.04,brake:[6900,4200],hb:5600,lsd:1800,steer:.74,cd:.36,cl:[1.5,1.95],ie:.17,
-  desc:'All-wheel drive hybrid. The most grip and the most speed.'}
+  desc:'All-wheel drive hybrid. The most grip and the most speed.'},
+ vortex:{id:'vortex',name:'Vortex R1',cls:'Hypercar',super:true,model:'vortex',box:[2.33,2.33,1.01],drive:'RWD',m:1390,power:980,wb:[1.36,1.33],track:[.845,.815],R:.355,cg:.38,I:[470,1950,2080],
+  kS:[76000,78000],cS:[6700,6800],arb:[30000,18000],travel:.1,mu:[1.6,1.7],tq:[[900,560],[2500,720],[4500,830],[6500,850],[7800,820],[8800,760],[9300,320]],red:8800,idle:950,gears:[2.9,2.02,1.54,1.23,1.01,.83,.68],fd:3.55,shift:.04,brake:[6500,3900],hb:5400,lsd:2000,steer:.78,cd:.34,cl:[1.2,2.05],ie:.17,
+  desc:'The quickest car on nitro. Rear-wheel drive, light and very fast on long straights.'},
+ ironvale:{id:'ironvale',name:'Ironvale GT',cls:'1969 muscle',model:'ironvale',box:[2.33,2.34,.94],drive:'RWD',m:1480,power:560,wb:[1.36,1.42],track:[.785,.795],R:.337,cg:.47,I:[540,2250,2400],
+  kS:[50000,46000],cS:[4700,4400],arb:[22000,12000],travel:.15,mu:[1.14,1.16],tq:[[800,480],[2000,680],[3500,740],[4800,720],[5800,640],[6500,470],[6900,180]],red:6500,idle:800,gears:[2.9,1.95,1.42,1.1,.88,.72],fd:3.35,shift:.1,brake:[4200,2400],hb:4400,lsd:1500,steer:.8,cd:.4,cl:[.4,.65],ie:.21,
+  desc:'Old-school V8 with a huge shove from low speed. Loves long, smoky slides.'}
 };
+// every car: a fifth more engine, longer gearing and less drag, so they pull harder and keep pulling
+for(const k in CARS){const c=CARS[k];c.tq=c.tq.map(([r,t])=>[r,Math.round(t*1.22)]);c.power=Math.round(c.power*1.2/10)*10;c.fd*=.93;c.cd*=.88}
 // peak at rho=1, falls to about .83 when fully sliding
 const mf=r=>{const x=1.72*r;return 1.0*Math.sin(1.42*Math.atan(x-.12*(x-Math.atan(x)))) };
 const MFP=(()=>{let b=0,bi=0;for(let r=.2;r<4;r+=.01){const v=mf(r);if(v>b){b=v;bi=r}}return[b,bi]})();
@@ -57,11 +65,11 @@ export class Car{
   const hbk=!inp.hb?0:inp.throttle>.3?(this.dr?clamp(1.35-this.ht*2.6,0,1):sp<7?.12:1):1;
   if(sp>3){const c=((v[2]*this.dax-v[0]*this.daz)*ay+(v[1]*this.daz-v[2]*this.day)*ax+(v[0]*this.day-v[1]*this.dax)*az)/(sp*sp);this.wc+=(clamp(c,-2.5,2.5)-this.wc)*Math.min(1,dt*14)}else this.wc=0;
   // nitro: a tank that sliding refills quickly and time refills slowly
-  const nb=inp.nitro&&this.nitro>0&&inp.throttle>.2&&this.gear>0;this.na=damp(this.na,nb?1:0,nb?9:6,dt);if(nb)this.nitro=Math.max(0,this.nitro-dt/(3.2*(S.tank||1)));else this.nitro=Math.min(1,this.nitro+dt*(.05+(this.dr&&Math.abs(an)>.2?.26*Math.min(1,sp/25):0)));
+  const nb=inp.nitro&&this.nitro>0&&inp.throttle>.2&&this.gear>0;this.na=damp(this.na,nb?1:0,nb?9:6,dt);if(nb)this.nitro=Math.max(0,this.nitro-dt/(3.4*(S.tank||1)));else this.nitro=Math.min(1,this.nitro+dt*(.05+(this.dr&&Math.abs(an)>.2?.26*Math.min(1,sp/25):0)));
   // steering: limited by speed, with castor that turns the wheels towards the direction of travel
-  const lim=this.as.steer?Math.min(this.dr?S.steer:.4,Math.atan((S.wb[0]+S.wb[1])*13/Math.max(sp*sp,9))+.2):lerp(S.steer,.13,clamp((sp-4)/46,0,1)**.62);
+  const lim=this.as.steer?Math.min(this.dr?S.steer:.38+.14*clamp((sp-9)/7,0,1),Math.atan((S.wb[0]+S.wb[1])*13/Math.max(sp*sp,9))+.2):lerp(S.steer,.13,clamp((sp-4)/46,0,1)**.62);
   const ab=Math.abs(this.beta),into=inp.steer*this.beta<0;let tgt=inp.steer*lim*(this.as.steer&&into&&vf>3?1-clamp((ab-.42)/.3,0,1)*1.5:1);if(this.as.steer&&vf>3)tgt+=clamp(this.beta*.92-wy_*.10,-.78,.78)*clamp((sp-3)/6,0,1); // self-aligning
-  tgt=clamp(tgt,-S.steer,S.steer);this.steer=damp(this.steer,tgt,inp.analog?26:Math.abs(this.beta)>.2?20:22,dt);
+  tgt=clamp(tgt,-S.steer,S.steer);this.steer=damp(this.steer,tgt,(inp.analog?26:Math.abs(this.beta)>.2?20:22)*(this.dr?1:clamp(1.45-sp/110,.6,1)),dt);
   // gearbox
   let th=inp.throttle,br=inp.brake;let rev=this.gear===-1;
   if(this.auto){if(vf<1&&br>.1&&th<.05&&!inp.hb){if(!rev&&sp<1.2)this.gear=-1}else if(rev&&th>.1&&vf>-1.5)this.gear=1;if(this.gear===-1){const t=th;th=br;br=t}rev=this.gear===-1}
@@ -69,19 +77,20 @@ export class Car{
   let om=0;for(const i of dr)om+=this.wh[i].om;om/=dr.length;const ot=om*ratio;
   if(this.sh>0)this.sh-=dt;else if(this.auto&&!rev&&!inp.clutch){const rpmW=Math.abs(vf/S.R*ratio)*9.549;if(this.oe*9.549>S.red-250&&this.gear<S.gears.length&&rpmW>S.red*.84)this.shift(1);else if(this.gear>1){const lo=Math.abs(vf/S.R*S.gears[this.gear-2]*S.fd)*9.549;if(lo<(th>.6?S.red*.62:S.red*.4))this.shift(-1)}}
   // engine and clutch
-  let eng=1-clamp((9.549*this.oe-S.red)/120,0,1);let Te=this.torque(this.oe*9.549)*th*eng*(1+.5*this.na)-(14+this.oe*.045)*(1-th);if(this.oe*9.549<S.idle)Te+=(S.idle-this.oe*9.549)*.6;
+  let eng=1-clamp((9.549*this.oe-S.red)/120,0,1);let Te=this.torque(this.oe*9.549)*th*eng*(1+.7*this.na)-(14+this.oe*.045)*(1-th);if(this.oe*9.549<S.idle)Te+=(S.idle-this.oe*9.549)*.6;
   const eg=(inp.clutch||this.sh>0)?0:clamp((this.oe*9.549-600)/1100,0,1);const cap=Math.max(...S.tq.map(a=>a[1]))*2.3*eg;let Tc=clamp((this.oe-ot)*70/(1+70*dt*(1/S.ie+ratio*ratio/(1.7*dr.length))),-cap,cap);
   // traction: full launch control on the supercars, looser while drifting so the wheels can spin
   let ks=0;for(const i of dr)ks=Math.max(ks,this.wh[i].ka);if(Tc>0){const lim=this.as.tc&&!this.dr?.11:this.as.drift?(this.dr?.34:.12):9;if(ks>lim)Tc*=clamp(1-(ks-lim)*9,.12,1);if(this.dr&&S.super&&!inp.nitro)Tc*=1-(S.rear?.62:.45)*clamp((sp-22)/14,0,1)*clamp(Math.abs(an)/.35,0,1)}
   // outside a drift the driven wheels never get more torque than the tyres can hold, so the car launches straight instead of spinning up
-  if(this.as.drift&&!this.dr&&Tc>0&&ratio){let hold=0;for(const i of dr){const W=this.wh[i],e=W.f?0:1;hold+=Math.max(W.fz,S.m*1.6)*S.mu[e]*S.R}Tc=Math.min(Tc,hold*1.02/(Math.abs(ratio)*.92)*clamp(1-(ks-.1)*8,.1,1))}
+  if(this.as.drift&&!this.dr&&Tc>0&&ratio){let hold=0;for(const i of dr){const W=this.wh[i],e=W.f?0:1;hold+=Math.max(W.fz,S.m*1.6)*S.mu[e]*S.R}if(S.rear){let r=0;for(const i of[2,3])r+=Math.max(this.wh[i].fz,S.m*1.6)*S.mu[1]*S.R;hold=Math.min(hold,r/S.rear)}Tc=Math.min(Tc,hold*1.02/(Math.abs(ratio)*.92)*clamp(1-(ks-.1)*8,.1,1))}
   this.dbg=[Te,Tc];this.oe=Math.max(40,this.oe+(Te-Tc)/S.ie*dt);this.rpm=this.oe*9.549;this.thr=th;
   const Td=Tc*ratio/dr.length*.92,TD=[Td,Td];if(S.rear){TD[0]=Td*2*(1-S.rear);TD[1]=Td*2*S.rear}
   // forces
-  let Fx=0,Fy=-(this.air&&!this.stick?FALL:9.81)*S.m,Fz=0,Tx=0,Ty=0,Tz=0;const sf=this.surf;let load=0;
+  // a very fast car is pulled down harder in the air, so a jump on nitro still lands on the road
+  let Fx=0,Fy=-(this.air&&!this.stick?FALL*(D3?clamp(1+(sp-54)/38,1,3):1):9.81)*S.m,Fz=0,Tx=0,Ty=0,Tz=0;const sf=this.surf;let load=0;
   const q=.5*1.2*sp*sp;const dg=q*S.cd*2.0;if(sp>.1){Fx-=dg*v[0]/sp;Fy-=dg*v[1]/sp;Fz-=dg*v[2]/sp}
   if(this.dr&&!S.super&&inp.throttle>.3&&sp>4){const t=S.m*1.7/sp;Fx+=v[0]*t;Fy+=v[1]*t;Fz+=v[2]*t}
-  if(this.na>.01&&vf>0){const t=S.m*9*this.na*clamp((118-vf)/30,0,1);Fx+=fx*t;Fy+=fy*t;Fz+=fz*t}
+  if(this.na>.01&&vf>0){const t=S.m*14*this.na*clamp((138-vf)/32,0,1);Fx+=fx*t;Fy+=fy*t;Fz+=fz*t}
   const st=this.steer;let maxS=0;this.air=true;
   for(let i=0;i<4;i++){const W=this.wh[i],a=W.f?S.wb[0]:-S.wb[1],b=(W.l?1:-1)*S.track[W.f?0:1],e=W.f?0:1;
    // hub rest position in world
@@ -122,9 +131,11 @@ export class Car{
    if(at!==null){const want=this.wc+clamp((at-an)*4.6,-2.3-this.ft*2.4,2.3+this.ft*2.4);const q=clamp((want-wy_)*9,-11,11)*S.I[1]*k*clamp((sp-5)/6,0,1);Tx+=ax*q;Ty+=ay*q;Tz+=az*q}}
   // Turn-in: extra bite the way the driver points the wheels. The car is pushed across its path and turned with it, so grip corners and
   // slides both follow the key. It fades out at walking pace, in the air and when the car is already far sideways.
-  if(!this.air&&!this.stick&&sp>4&&vf>0&&this.as.steer){const k=clamp((sp-3)/6,0,1)*clamp((.95-Math.abs(an))/.25,0,1)*Math.min(1,load/(S.m*6)),want=inp.steer*S.m*k*(this.dr?(inp.steer*this.ds>0?7:3.5):TURN);
+  if(!this.air&&!this.stick&&sp>4&&vf>0&&this.as.steer){const k=clamp((sp-3)/6,0,1)*clamp((.95-Math.abs(an))/.25,0,1)*Math.min(1,load/(S.m*6)),want=inp.steer*S.m*k*(sp>62&&!this.dr?clamp(Math.abs(this.steer)/Math.max(.02,Math.abs(inp.steer)*lim),0,1):1)*(this.dr?(inp.steer*this.ds>0?7:3.5):TURN(sp));
    const lx=ay*v[2]-az*v[1],ly=az*v[0]-ax*v[2],lz=ax*v[1]-ay*v[0],l=want/(Math.hypot(lx,ly,lz)||1);Fx+=lx*l;Fy+=ly*l;Fz+=lz*l;
-   if(!this.dr){const q=clamp((this.wc+this.beta*2.6-wy_)*8,-12,12)*S.I[1]*k*Math.abs(inp.steer);Tx+=ax*q;Ty+=ay*q;Tz+=az*q}}
+   if(!this.dr){const q=clamp((this.wc+this.beta*2.6-wy_)*8,-12,12)*S.I[1]*k*Math.abs(inp.steer);Tx+=ax*q;Ty+=ay*q;Tz+=az*q;
+    // hands off the wheel at speed: any leftover swing is taken out at once, so a fast car runs straight
+    const h=clamp((sp-28)/30,0,1)*(1-Math.min(1,Math.abs(inp.steer)*1.4));if(h>0){const y=clamp((this.wc+this.beta*3-wy_)*9,-9,9)*S.I[1]*k*h;Tx+=ax*y;Ty+=ay*y;Tz+=az*y}}}
   if(!D3&&uy<.8){let l=Math.hypot(uz,ux),gx=-uz,gz=ux;if(l<.05){gx=fx;gz=fz;l=1}const k=S.I[1]*(14+34*(.8-uy))/l,D=S.I[1]*5;Tx+=gx*k-w[0]*D;Tz+=gz*k-w[2]*D}
   if(D3){const f=this.xf||(this.xf={F:[0,0,0],T:[0,0,0]});world.stunt(this,inp,dt,f);Fx+=f.F[0];Fy+=f.F[1];Fz+=f.F[2];Tx+=f.T[0];Ty+=f.T[1];Tz+=f.T[2]}
   // integrate

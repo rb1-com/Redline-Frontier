@@ -10,7 +10,7 @@ def tex(k):
         r='2k' if (k in('asphalt','paving','cliff') and s!='a') else '1k'
         open(f'{R}/tools/raw/{k}_{s}.jpg','wb').write(get(f[m][r]['jpg']['url']))
 def hdr(p):
-    k,n,r=p; f=json.loads(get('https://api.polyhaven.com/files/'+n)); open(f'{R}/public/hdri/{k}.hdr','wb').write(get(f['hdri'][r]['hdr']['url']))
+    k,n,r=p; f=json.loads(get('https://api.polyhaven.com/files/'+n)); open(f'{R}/tools/raw/hdri/{k}.hdr','wb').write(get(f['hdri'][r]['hdr']['url']))
 def safe(f,a):
     try: f(a)
     except Exception as e: print('ERR',a,e)

@@ -1,13 +1,13 @@
 import {STEP} from '../world/track.js';import {clamp} from '../core/util.js';import {CIRCUITS,MX} from '../world/ring.js';
 // s0/s1 are metres along the pass; a route with s1<s0 is driven downhill.
 export const ROUTES=[
- {id:'cedar',name:'Cedar Climb',s0:60,s1:1560,weather:'golden',text:'Two hairpins and a fast run through the trees.',drift:[2500,7000,14000],time:[65,54,47]},
- {id:'hairpin',name:'Hairpin Run',s0:3000,s1:1000,weather:'day',text:'Downhill. Brake early, the corners tighten.',drift:[5000,13000,26000],time:[88,72,62.5]},
- {id:'mountain',name:'Mountain Drift',s0:60,s1:5860,weather:'golden',text:'The whole pass, bottom to top.',drift:[10000,26000,50000],time:[250,205,178]},
- {id:'night',name:'Night Descent',s0:5900,s1:3400,weather:'night',text:'Headlights, wet leaves and no second chances.',drift:[7000,18000,36000],time:[110,91,79]}
+ {id:'cedar',name:'Cedar Climb',s0:60,s1:1560,weather:'golden',text:'Two hairpins and a fast run through the trees.',drift:[2500,7000,14000],time:[58,50,46]},
+ {id:'hairpin',name:'Hairpin Run',s0:3000,s1:1000,weather:'day',text:'Downhill. Brake early, the corners tighten.',drift:[5000,13000,26000],time:[76,66,60]},
+ {id:'mountain',name:'Mountain Drift',s0:60,s1:5860,weather:'golden',text:'The whole pass, bottom to top.',drift:[10000,26000,50000],time:[220,191,174]},
+ {id:'night',name:'Night Descent',s0:5900,s1:3400,weather:'night',text:'Headlights, wet leaves and no second chances.',drift:[7000,18000,36000],time:[94,81,74]}
 ];
 // stunt circuits: closed laps, len is one lap in metres
-const RL={crown:[4674,'day',[322, 278, 254]],pier:[2286,'night',[284, 246, 225]],foundry:[2700,'overcast',[196, 170, 155]],skyline:[4268,'dusk',[303, 262, 239]],lagoon:[3524,'golden',[228, 197, 180]],twins:[2540,'day',[292, 253, 231]],docks:[2120,'golden',[183, 158, 145]],works:[2096,'dusk',[288, 249, 228]]};
+const RL={neon:[3046,'neon',[211,182,167]],tide:[3746,'neon',[250,216,198]],crown:[4674,'day',[301,260,238]],pier:[2286,'night',[276,239,218]],foundry:[2700,'overcast',[190,164,150]],skyline:[4268,'dusk',[295,255,233]],lagoon:[3524,'golden',[222,193,176]],twins:[2540,'day',[281,244,223]],docks:[2120,'golden',[174,151,138]],works:[2096,'dusk',[275,238,218]]};
 export const RINGS=CIRCUITS.map(c=>({id:c.id,name:c.name,ring:true,laps:c.laps,lap:RL[c.id][0],weather:RL[c.id][1],text:c.text,drift:[4000,11000,24000],time:RL[c.id][2]}));
 const ML={pine:[1358,'golden',[300,265,245]],ridge:[1722,'day',[232,204,188]]};
 export const DIRT=MX.map(c=>({id:c.id,name:c.name,ring:true,mx:true,laps:c.laps,lap:ML[c.id][0],weather:ML[c.id][1],text:c.text,drift:[1e9,1e9,1e9],time:ML[c.id][2]}));
@@ -15,7 +15,7 @@ export const ALL=[...RINGS,...DIRT,...ROUTES];
 export const routeOf=id=>ALL.find(r=>r.id===id)||ROUTES[0];
 // The career. Every level states one clear goal; k is the pace of the quickest rival (1 = the computer's best lap).
 // Later levels in a chapter raise the pace or add rivals, and each chapter opens with an easier one in a new skill.
-export const CHAPTERS=['First laps','Finding grip','Dirt and air','Street circuits','Big stunts','The pass at night','New ground','Beat the clock','Drift school'];
+export const CHAPTERS=['First laps','Finding grip','Dirt and air','Street circuits','Big stunts','The pass at night','New ground','Beat the clock','Drift school','Neon nights'];
 export const LEVELS=[
  {ch:0,r:'cedar',m:'time',name:'First Drive',tip:'Brake before the hairpins, then use full throttle once the car points at the exit.'},
  {ch:0,r:'pine',m:'time',name:'Dirt School',tip:'Let the bike fly off the lip and land on the down slope. W lifts the nose, S drops it.'},
@@ -45,7 +45,12 @@ export const LEVELS=[
  {ch:8,r:'twins',m:'drift',name:'Tight and Twisty',tip:'Small, slow slides count too. Keep the chain alive for the multiplier.'},
  {ch:8,r:'lagoon',m:'drift',name:'Lagoon Slalom',tip:'Keep Space held and swing the wheel the other way: the slide swaps sides.'},
  {ch:8,r:'skyline',m:'drift',name:'Sideways Skyline',tip:'The esses are one long drift if you never lift.'},
- {ch:8,r:'crown',m:'drift',goal:[5000,14000,30000],name:'Crown Drifter',tip:'Save the biggest angle for the widest corners.'}];
+ {ch:8,r:'crown',m:'drift',goal:[5000,14000,30000],name:'Crown Drifter',tip:'Save the biggest angle for the widest corners.'},
+ {ch:9,r:'neon',m:'race',n:3,k:.86,name:'City Lights',tip:'Straighten up before the loop. The pad gives you all the speed you need.'},
+ {ch:9,r:'tide',m:'time',name:'Midnight Tide',tip:'The spiral drops ten metres. Stay on the inside and let the bank carry you.'},
+ {ch:9,r:'neon',m:'drift',name:'Neon Slide',tip:'The three swerves near the end of the lap link into one long drift.'},
+ {ch:9,r:'tide',m:'race',n:5,k:.92,name:'Black Water',tip:'Keep the car straight over the jump. The corkscrew starts soon after you land.'},
+ {ch:9,r:'neon',m:'clock',name:'Lights Out',tip:'Drift the esses for extra seconds before the long jump.'}];
 // Beat the clock: metres to reach for each medal, from how fast the course is
 const clockGoals=r=>{const v=r.lap*r.laps/r.time[2];return[50,105,190].map(t=>Math.round(v*t/100)*100)};
 // eight gates a lap. Each gives a bit less time than a quick driver needs, and slightly less every time.

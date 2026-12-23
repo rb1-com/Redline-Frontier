@@ -28,7 +28,13 @@ export const CIRCUITS=[
   on:{0:[['pad',100,54],['loop',176],['swerve',290,2,6]],6:[['pad',8,48],['jump',30]],10:[['swerve',12,2,5]]}},
  {id:'foundry',name:'Foundry Drop',laps:2,place:'works',text:'Climb over the plant, dive through the tunnel, then a loop and a corkscrew to finish the lap.',seed:6.6,
   c:[[0,-290,54,10,4],[0,360,54,10,4],[150,378,42,6,9],[168,215,36,5,13],[285,196,36,5,17],[304,356,42,6,21],[450,366,48,8,23],[462,-70,50,10,5],[335,-86,36,5,4],[318,50,34,4,5],[205,40,36,4,5],[192,-300,48,8,4]],
-  on:{0:[['pad',95,50],['roll',150],['waves',360,2]],2:[['pad',10,42]],6:[['tunnel',50,150],['pad',208,50],['kick',228]],10:[['pad',20,54],['loop',96]]}}];
+  on:{0:[['pad',95,50],['roll',150],['waves',360,2]],2:[['pad',10,42]],6:[['tunnel',50,150],['pad',208,50],['kick',228]],10:[['pad',20,54],['loop',96]]}},
+ {id:'neon',name:'Neon Heights',laps:2,neon:'city',text:'A loop and a corkscrew between the towers, then a tunnel that opens onto a long jump.',seed:4.1,
+  c:[[0,-260,60,14,4],[0,560,60,14,5],[170,575,44,8,7],[185,430,38,6,10],[300,415,38,6,12],[315,560,40,8,14],[450,575,50,10,16],[450,-60,44,8,6],[330,-75,36,6,5],[315,90,36,6,5],[190,75,36,6,5],[175,-260,50,10,4]],
+  on:{0:[['pad',100,55],['loop',176],['pad',385,52],['roll',440]],6:[['tunnel',24,140],['pad',186,50],['jump',212]],10:[['swerve',14,3,6]]}},
+ {id:'tide',name:'Midnight Tide',laps:2,neon:'sea',text:'Glowing road over black water. Swerves into a loop, a jump into a corkscrew, then a spiral down.',seed:8.8,
+  c:[[0,-380,80,18,4],[0,420,80,18,6],[260,420,60,12,8],[275,250,44,8,9],[420,235,44,8,10],[435,420,50,10,10],[650,430,60,12,10],[650,-380,72,18,14],[300,-380,44,8,4],[285,-235,38,6,4],[170,-225,38,6,4],[155,-380,44,8,4]],
+  on:{0:[['swerve',50,3,7],['pad',325,55],['loop',398]],6:[['pad',10,50],['jump',34],['pad',345,48],['roll',400]],7:[['helix',50]]}}];
 // Motocross: closed dirt laps. Obstacles: table [at,height,top], double [at,height,gap], whoops [at,count], step [at,height]
 export const MX=[
  {id:'pine',mx:true,name:'Pinecrest Track',laps:3,text:'A dirt sprint through the pines. Tabletops, rollers and big banked corners.',seed:4.4,
@@ -87,10 +93,14 @@ export class Ring{
   this.s0=sOf(b.edge[0].i0)+(d.mx?48:70);this.box=[1e9,1e9,-1e9,-1e9];for(let v=0;v<n;v++){this.box[0]=Math.min(this.box[0],this.C[v*3]);this.box[1]=Math.min(this.box[1],this.C[v*3+2]);this.box[2]=Math.max(this.box[2],this.C[v*3]);this.box[3]=Math.max(this.box[3],this.C[v*3+2])}
   this.o={i:0,s:0,t:0,h:0,C:[0,0,0],N:[0,1,0],L:[1,0,0],T:[0,0,1]};this.land()}
  // --- valley floor: lake inside, low shore under the road, hills outside
- land(){const n=this.n,d=this.def,g=this.gs=d.mx?7:12,m=d.mx?230:420;this.x0=this.box[0]-m;this.z0=this.box[1]-m;const gx=this.gx=Math.ceil((this.box[2]+m-this.x0)/g)+1,gz=this.gz=Math.ceil((this.box[3]+m-this.z0)/g)+1,H=this.H=new Float32Array(gx*gz),D=this.D=new Float32Array(gx*gz);const pts=[];for(let i=0;i<n;i+=4)pts.push([this.C[i*3],this.C[i*3+2],this.C[i*3+1]]);const sd=this.def.seed,nr=d.mx?150:900;if(d.quay)this.x0=d.quay-g*Math.ceil((d.quay-this.x0)/g);
+ land(){const LB=[];// the foot of every loop, with its run-in and run-out: the ground is banked up to meet the road there
+  for(const f of this.feat||[])if(f.t==='loop')for(const[a,b]of[[f.s0-46,f.s0+66],[f.s1-66,f.s1+46]])for(let s=a;s<b;s+=6){const i=((Math.round(s/STEP)%this.n)+this.n)%this.n;if(this.N[i*3+1]>.8)LB.push([this.C[i*3],this.C[i*3+2],this.C[i*3+1]])}
+  const n=this.n,d=this.def,g=this.gs=d.mx?7:12,m=d.mx?230:420;this.x0=this.box[0]-m;this.z0=this.box[1]-m;const gx=this.gx=Math.ceil((this.box[2]+m-this.x0)/g)+1,gz=this.gz=Math.ceil((this.box[3]+m-this.z0)/g)+1,H=this.H=new Float32Array(gx*gz),D=this.D=new Float32Array(gx*gz);const pts=[];for(let i=0;i<n;i+=4)pts.push([this.C[i*3],this.C[i*3+2],this.C[i*3+1]]);const sd=this.def.seed,nr=d.mx?150:900;if(d.quay)this.x0=d.quay-g*Math.ceil((d.quay-this.x0)/g);
   for(let j=0;j<gz;j++)for(let i=0;i<gx;i++){const x=this.x0+i*g,z=this.z0+j*g;let b=1e18,lo=1e9,ws=0,wy=0;for(const p of pts){const q=(p[0]-x)**2+(p[1]-z)**2;if(q<b)b=q;if(q<nr&&p[2]<lo)lo=p[2];if(d.mx){const w=1/(q*q+400);ws+=w;wy+=w*p[2]}}b=Math.sqrt(b);D[j*gx+i]=b;const out=Math.max(this.box[0]-x,x-this.box[2],this.box[1]-z,z-this.box[3],0);
    let h=1.6+fbm(x*.009+sd,z*.009-sd,4)*7+smooth(20,130,b)*(out>0?0:-6.5)+smooth(25,400,out)*(28+150*ridge(x*.0022+sd,z*.0022+sd,5));h=Math.max(h,-9);if(lo<1e8)h=Math.min(h,lo-.9);
    if(d.place){h=2.3+smooth(70,420,out)*(24+120*ridge(x*.0022+sd,z*.0022+sd,5));if(d.quay&&x>d.quay+1)h=-9}
+   if(d.neon==='city')h=2.3;if(d.neon==='sea')h=out>230?2.3:-9;
+   if(LB.length&&b<90){let q=1e18,y=0;for(const p of LB){const e=(p[0]-x)**2+(p[1]-z)**2;if(e<q){q=e;y=p[2]}}const t=Math.min(y,lo)-.95;if(t>h)h=lerp(t,h,smooth(20,72,Math.sqrt(q)))}
    if(d.mx){h=wy/ws-.5+smooth(9,30,b)*(1.1+fbm(x*.03+sd,z*.03-sd,3)*2.6)+smooth(15,230,out)*(12+74*ridge(x*.005+sd,z*.005+sd,5));if(lo<1e8)h=Math.min(h,lo-.55)}
    H[j*gx+i]=h}}
  bil(A,x,z){const u=clamp((x-this.x0)/this.gs,0,this.gx-1.001),v=clamp((z-this.z0)/this.gs,0,this.gz-1.001),i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,n=this.gx;return lerp(lerp(A[j*n+i],A[j*n+i+1],a),lerp(A[(j+1)*n+i],A[(j+1)*n+i+1],a),b)}
@@ -111,10 +121,10 @@ export class Ring{
   else{const e=2,h=this.height(x,z);let nx=(h-this.height(x+e,z))/e,nz=(h-this.height(x,z+e))/e;const l=1/Math.hypot(nx,1,nz);o.nx=nx*l;o.ny=l;o.nz=nz*l;o.h=(y-h)*l;o.mu=.5;o.rr=.3;o.k=2;o.y=h}}
  // loops and corkscrews hold the car: it can slide from side to side but never leave the road, tip over or stall halfway
  hold(c,dt){if(c.s.moto)return;const p=c.p,v=c.v,w=c.w,q=this.project(p[0],p[1],p[2],c.ti??-1);c.ti=q.i;if(q.f!==2||Math.abs(q.h)>7||Math.abs(q.t)>HALF+3){c.held=0;return}c.held=1;const N=q.N,L=q.L,T=q.T,R=c.R;
-  const lim=HALF-2.4,hi=c.s.cg+.12,lo=c.s.cg-.24,vn=v[0]*N[0]+v[1]*N[1]+v[2]*N[2],vl=v[0]*L[0]+v[1]*L[1]+v[2]*L[2],vt=v[0]*T[0]+v[1]*T[1]+v[2]*T[2];let dn=0,dl=0;
+  const lim=HALF-2.4,hi=c.s.cg+.04,lo=c.s.cg-.24,vn=v[0]*N[0]+v[1]*N[1]+v[2]*N[2],vl=v[0]*L[0]+v[1]*L[1]+v[2]*L[2],vt=v[0]*T[0]+v[1]*T[1]+v[2]*T[2];let dn=0,dl=0;
   if(q.h>hi){const g=Math.min(q.h-hi,18*dt);for(let e=0;e<3;e++)p[e]-=N[e]*g;if(vn>-1)dn=-1-vn}else if(q.h<lo){const g=Math.min(lo-q.h,30*dt);for(let e=0;e<3;e++)p[e]+=N[e]*g;if(vn<0)dn=-vn}if(Math.abs(q.t)>lim){const o=q.t-Math.sign(q.t)*lim,g=clamp(o,-12*dt,12*dt);for(let e=0;e<3;e++)p[e]-=L[e]*g;if(vl*o>0)dl=-vl}
   // enough pace to get round, and no more than the bend can take
-  const way=vt<-1?-1:1,s=vt*way;let dt_=0;if(s<30)dt_=34*dt*way;else if(s>64)dt_=-(s-64)*Math.min(1,dt*3)*way;for(let e=0;e<3;e++)v[e]+=N[e]*dn+L[e]*dl+T[e]*dt_;
+  const way=vt<-1?-1:1,s=vt*way;let dt_=0;if(s<30)dt_=34*dt*way;else if(s>72)dt_=-(s-72)*Math.min(1,dt*3)*way;for(let e=0;e<3;e++)v[e]+=N[e]*dn+L[e]*dl+T[e]*dt_;
   // wheels to the road
   const ux=R[1],uy=R[4],uz=R[7],up=ux*N[0]+uy*N[1]+uz*N[2];if(up<.985){let x=uy*N[2]-uz*N[1],y=uz*N[0]-ux*N[2],z=ux*N[1]-uy*N[0],l=Math.hypot(x,y,z);if(l<1e-3){x=T[0];y=T[1];z=T[2];l=1}const a=Math.acos(clamp(up,-1,1)),k=Math.min(1,dt*30),r=clamp(a*14,0,9)/l,kn=this.kn[q.i]*vt;/* the road itself turns under the car */
    const tx=x*r-L[0]*kn,ty=y*r-L[1]*kn,tz=z*r-L[2]*kn,wy=w[0]*ux+w[1]*uy+w[2]*uz;w[0]+=(tx+ux*wy-w[0])*k;w[1]+=(ty+uy*wy-w[1])*k;w[2]+=(tz+uz*wy-w[2])*k}}
@@ -132,7 +142,7 @@ export class Ring{
   if(c.air||ux*N[0]+uy*N[1]+uz*N[2]<.7){for(const[bx,by,bz]of BODY){const rx=R[0]*bx+R[1]*by+R[2]*bz,ry=R[3]*bx+R[4]*by+R[5]*bz,rz=R[6]*bx+R[7]*by+R[8]*bz;const x=p[0]+rx,y=p[1]+ry,z=p[2]+rz;const o=this.project(x,y,z,c.ti);let h,n;if(o.f!==1&&Math.abs(o.t)<HALF+.4&&o.h>-1.2){h=o.h;n=o.N}else{h=y-this.height(x,z);n=UP}if(h>0||h<-3)continue;
     const vx=v[0]+w[1]*rz-w[2]*ry,vy=v[1]+w[2]*rx-w[0]*rz,vz=v[2]+w[0]*ry-w[1]*rx,vn=vx*n[0]+vy*n[1]+vz*n[2];const J=clamp(-h*90000-vn*7000,0,70000);const vt=Math.hypot(vx,vy,vz)+.5,g=J*.45/vt;const gx=n[0]*J-vx*g,gy=n[1]*J-vy*g,gz=n[2]*J-vz*g;F[0]+=gx;F[1]+=gy;F[2]+=gz;T[0]+=ry*gz-rz*gy;T[1]+=rz*gx-rx*gz;T[2]+=rx*gy-ry*gx;if(vn<-3&&-vn*.6>c.hit)c.hit=-vn*.6}}}
  // barriers on both sides of the deck
- walls(c,dt){const S=c.s,R=c.R,p=c.p,v=c.v,w=c.w;c.scrape=0;c.wallT=Math.max(0,(c.wallT||0)-dt);const[bf,bb,hw]=S.box;for(let i=0;i<4;i++){const a=i<2?bf:-bb,b=i%2?hw:-hw;const rx=R[0]*b+R[2]*a,ry=R[3]*b+R[5]*a,rz=R[6]*b+R[8]*a;const o=this.project(p[0]+rx,p[1]+ry,p[2]+rz,c.wh[i].hint);if(o.h<-1.3||o.h>(c.air?16:3))continue;const E=HALF-.2,d=Math.abs(o.t)-E;if(d<=0||d>7)continue;const s=-Math.sign(o.t),nx=o.L[0]*s,ny=o.L[1]*s,nz=o.L[2]*s,k=Math.min(d*.6,.5);if(o.h<1.6&&o.f!==1){c.wallT=.25;if(i<2)c.wn=[nx,ny,nz,...o.T]}
+ walls(c,dt){const S=c.s,R=c.R,p=c.p,v=c.v,w=c.w;c.scrape=0;c.wallT=Math.max(0,(c.wallT||0)-dt);const[bf,bb,hw]=S.box;for(let i=0;i<4;i++){const a=i<2?bf:-bb,b=i%2?hw:-hw;const rx=R[0]*b+R[2]*a,ry=R[3]*b+R[5]*a,rz=R[6]*b+R[8]*a;const o=this.project(p[0]+rx,p[1]+ry,p[2]+rz,c.wh[i].hint);if(o.h<-1.3||o.h>(c.air?90:3))continue;const E=HALF-.2,d=Math.abs(o.t)-E;if(d<=0||d>(c.air?40:7))continue;const s=-Math.sign(o.t),nx=o.L[0]*s,ny=o.L[1]*s,nz=o.L[2]*s,k=Math.min(d*.6,.5);if(o.h<1.6&&o.f!==1){c.wallT=.25;if(i<2)c.wn=[nx,ny,nz,...o.T]}
    p[0]+=nx*k;p[1]+=ny*k;p[2]+=nz*k;const vx=v[0]+w[1]*rz-w[2]*ry,vy=v[1]+w[2]*rx-w[0]*rz,vz=v[2]+w[0]*ry-w[1]*rx,vn=vx*nx+vy*ny+vz*nz;if(vn>=0)continue;const ux=R[1],uy=R[4],uz=R[7];const cr=(x,y,z)=>(ry*z-rz*y)*ux+(rz*x-rx*z)*uy+(rx*y-ry*x)*uz;const rn=cr(nx,ny,nz),K=1/S.m+rn*rn/S.I[1],j=-1.2*vn/K;const tx=o.T[0],ty=o.T[1],tz=o.T[2],vt=vx*tx+vy*ty+vz*tz,rt=cr(tx,ty,tz),jt=clamp(-vt/(1/S.m+rt*rt/S.I[1]),-.16*j,.16*j);
    v[0]+=(nx*j+tx*jt)/S.m;v[1]+=(ny*j+ty*jt)/S.m;v[2]+=(nz*j+tz*jt)/S.m;const q=(rn*j+rt*jt)/S.I[1];w[0]+=ux*q;w[1]+=uy*q;w[2]+=uz*q;c.scrape=Math.max(c.scrape,Math.abs(vt));if(-vn>c.hit)c.hit=-vn}}
  // stand a car on the road at distance s, t metres left of the middle

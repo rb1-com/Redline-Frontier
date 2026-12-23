@@ -1,7 +1,6 @@
 import {LITE,SLOW} from '../core/quality.js';
 // Renderer, sky, sun, fog and post-processing.
 import * as THREE from 'three';
-import {HDRLoader} from 'three/addons/loaders/HDRLoader.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -38,6 +37,7 @@ export const WEATHER={
  rain:{name:'Rain',hdr:'overcast',sun:0xc8d4e6,sunI:.6,el:55,env:.62,bg:.5,fog:0x7f8a9c,sunFog:0x050505,den:.0036,exp:.98,wet:1,grip:.72,rain:1,lift:[0,.004,.014],gain:[.95,1,1.06],sat:.9},
  dusk:{name:'Blue hour',hdr:'dusk',sun:0xff9468,sunI:3.4,el:9,env:.62,bg:.62,fog:0x4a4680,sunFog:0xd0604a,den:.00085,exp:1.08,wet:.42,grip:.98,night:.6,lift:[.01,.008,.028],gain:[1,.97,1.06],sat:1.02},
  night:{name:'Night',hdr:'dusk',sun:0x9db4e8,sunI:.42,el:38,env:.09,bg:.05,fog:0x0b1020,sunFog:0x080c18,den:.0012,exp:1.15,wet:.35,grip:.95,night:1,lift:[.004,.006,.02],gain:[.98,1,1.06],sat:.95},
+ neon:{name:'Neon night',hdr:'neon',sun:0xa98cff,sunI:1.5,el:44,env:1.5,bg:1,fog:0x1c1140,sunFog:0x100a20,den:.0011,exp:1.12,wet:.5,grip:1,night:1,lift:[.008,.004,.026],gain:[1.02,.97,1.08],sat:1.12},
 };
 const Final={uniforms:{tDiffuse:{value:null},uT:{value:0},uLift:{value:new THREE.Vector3()},uGain:{value:new THREE.Vector3(1,1,1)},uSat:{value:1},uExp:{value:1},uSun:{value:new THREE.Vector3()},uRay:{value:0},uSpeed:{value:0},uRain:{value:0},uAsp:{value:1.7}},
 vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
@@ -60,6 +60,13 @@ void main(){vec2 uv=vUv;
  col*=1.-.42*smoothstep(.25,.95,length(c*vec2(1.,.85))*1.25);
  col+=(h(gl_FragCoord.xy+fract(uT)*91.)-.5)*.018;
  gl_FragColor=vec4(col,1.);}`};
+// skies are kept as small pictures (tools/make-skies.mjs) and turned back into real light levels here
+const skies={},LUT=new Uint16Array(256*8);for(let j=0;j<2048;j++){const i=j/8;LUT[j]=THREE.DataUtils.toHalfFloat(Math.min(65504,i<=200?(i/200)**2.2:2**((i-200)/55*16)))}
+// soft skies: neighbours that are almost the same shade are averaged, in steps finer than the picture has, so no blocks or bands show
+const smooth=(s,W,H,r=7,lim=5)=>{const n=2*r+1,o=new Uint16Array(W*H*4),row=new Uint16Array(W*H);for(let k=0;k<3;k++){for(let y=0;y<H;y++){const a=y*W;let q=0;for(let x=-r;x<=r;x++)q+=s[(a+(x+W)%W)*4+k];for(let x=0;x<W;x++){row[a+x]=q;q+=s[(a+(x+r+1)%W)*4+k]-s[(a+(x-r+W)%W)*4+k]}}for(let x=0;x<W;x++){let q=0;for(let y=-r;y<=r;y++)q+=row[(y<0?0:y)*W+x];for(let y=0;y<H;y++){const i=(y*W+x)*4+k,m=q/(n*n),c=s[i],d=Math.abs(m-c);o[i]=Math.round((d<lim?m+(c-m)*d/lim:c)*8);q+=row[Math.min(H-1,y+r+1)*W+x]-row[Math.max(0,y-r)*W+x]}}}return o};
+const ONE_=THREE.DataUtils.toHalfFloat(1);
+const sky=n=>skies[n]||(skies[n]=(async()=>{const r=await fetch(`sky/${n}.webp`);if(!r.ok)throw Error('sky '+n);const b=await createImageBitmap(await r.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'}),W=b.width,H=b.height,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0);b.close?.();const s=smooth(x.getImageData(0,0,W,H).data,W,H),d=new Uint16Array(W*H*4);for(let i=0;i<s.length;i+=4){d[i]=LUT[s[i]];d[i+1]=LUT[s[i+1]];d[i+2]=LUT[s[i+2]];d[i+3]=ONE_}
+ const t=new THREE.DataTexture(d,W,H,THREE.RGBAFormat,THREE.HalfFloatType);t.colorSpace=THREE.LinearSRGBColorSpace;t.minFilter=t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;t.flipY=true;t.mapping=THREE.EquirectangularReflectionMapping;t.needsUpdate=true;return t})().catch(e=>{delete skies[n];throw e}));
 export class Gfx{
  constructor(canvas){
   const r=this.r=new THREE.WebGLRenderer({canvas,antialias:LITE,powerPreference:'high-performance',stencil:false});
@@ -68,7 +75,7 @@ export class Gfx{
   canvas.addEventListener('webglcontextrestored',()=>location.reload());
   this.scene=new THREE.Scene();this.cam=new THREE.PerspectiveCamera(60,1,.08,14000);this.scene.fog=new THREE.FogExp2(0xffffff,.001);
   const s=this.sun=new THREE.DirectionalLight(0xffffff,4);s.castShadow=true;s.shadow.bias=-.0004;s.shadow.normalBias=.06;this.scene.add(s,s.target);
-  this.dyn=1;this.ft=16;this.q='high';this.hdr={};this.pm=new THREE.PMREMGenerator(r);this.hl=new HDRLoader();this.t=0;this.fov=60;
+  this.dyn=1;this.ft=16;this.q='high';this.hdr={};this.pm=new THREE.PMREMGenerator(r);this.t=0;this.fov=60;
   if(LITE){this.fin={uniforms:THREE.UniformsUtils.clone(Final.uniforms)};this.setQuality('lite');addEventListener('resize',()=>this.resize());return}
   this.rt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4});
   this.comp=new EffectComposer(r,this.rt);this.rp=new RenderPass(this.scene,this.cam);this.bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.22,.7,1.4);this.fin=new ShaderPass(Final);
@@ -77,13 +84,20 @@ export class Gfx{
  }
  setQuality(q){this.q=q;const c={lite:[1,1024,0],low:[.6,1024,0],medium:[.85,2048,2],high:[1,3072,4],ultra:[1.5,4096,4]}[q];this.base=c[0];this.sun.shadow.mapSize.set(c[1],c[1]);this.sun.shadow.map?.dispose();this.sun.shadow.map=null;
   if(LITE)return this.resize();for(const t of[this.comp.renderTarget1,this.comp.renderTarget2]){t.samples=c[2];t.dispose()}this.resize()}
- resize(){const w=Math.max(innerWidth,320),h=Math.max(innerHeight,240);this.cam.aspect=w/h;this.cam.updateProjectionMatrix();const pr=LITE?Math.min(devicePixelRatio,2,Math.sqrt((SLOW?1.3e6:3.2e6)/(w*h)))*this.dyn:Math.min(Math.min(devicePixelRatio,2)*this.base,Math.sqrt(5.6e6/(w*h)))*this.dyn;
+ resize(){const w=Math.max(innerWidth,320),h=Math.max(innerHeight,240);this.cam.aspect=w/h;this.cam.updateProjectionMatrix();const pr=LITE?Math.min(devicePixelRatio,2,Math.sqrt((SLOW?1.2e6:2.1e6)/(w*h)))*this.dyn:Math.min(Math.min(devicePixelRatio,2)*this.base,Math.sqrt(5.6e6/(w*h)))*this.dyn;
   this.r.setPixelRatio(pr);this.r.setSize(w,h,false);if(LITE)return;this.comp.setPixelRatio(pr);this.comp.setSize(w,h);this.fin.uniforms.uAsp.value=w/h}
  adapt(dt){ // dynamic resolution: drop when many frames are late, climb back after a calm spell (single hiccups are ignored)
   const ms=dt*1000,lim=LITE?18.6:22;this.nf=(this.nf||0)+1;if(ms>lim)this.late=(this.late||0)+1;this.ac=(this.ac||0)+dt;if(this.ac<1.5)return;const f=(this.late||0)/this.nf;this.ac=this.nf=this.late=0;if(this.noAdapt)return;
   if(f>.3&&this.dyn>.55){if(this.rose){this.wait=Math.min(40,(this.wait||4)*2);this.rose=false}this.dyn=Math.max(.55,this.dyn-.1);this.calm=0;this.resize()}else if(f<.06){this.calm=(this.calm||0)+1;if(this.calm>=(this.wait||4)&&this.dyn<1){this.dyn=Math.min(1,this.dyn+.1);this.calm=0;this.rose=true;this.resize()}else if(this.calm>2)this.rose=this.rose&&this.calm<3}else this.calm=0}
+ // night sky over a city: stars, violet haze at the horizon and soft patches of coloured light that show up in the paint of the cars
+ neonSky(lit){const c=document.createElement('canvas'),K=lit?.5:2;c.width=1024*K;c.height=512*K;const x=c.getContext('2d');x.scale(K,K);const g=x.createLinearGradient(0,0,0,512);for(const[a,b]of lit?[[0,'#5a5486'],[.3,'#453f70'],[.46,'#6a4a94'],[.53,'#2a2440'],[1,'#1b1828']]:[[0,'#05040f'],[.30,'#0a0720'],[.43,'#1a0f3a'],[.495,'#36195c'],[.52,'#160d2c'],[1,'#080612']])g.addColorStop(a,b);x.fillStyle=g;x.fillRect(0,0,1024,512);
+  let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<(lit?0:420);i++){x.fillStyle=`rgba(225,220,255,${(.12+.5*r()*r()).toFixed(2)})`;const z=r()<.06?.9:.5;x.fillRect((r()*2048|0)/2,(r()*410|0)/2,z,z)}
+  x.globalCompositeOperation='lighter';for(const[u,q,w,h,col]of[[120,250,130,26,'255,60,160'],[350,246,150,30,'70,90,255'],[560,250,120,24,'30,190,255'],[790,247,160,30,'200,60,255'],[960,250,90,22,'255,70,140']]){x.save();x.translate(u,q);x.scale(w,h);const e=x.createRadialGradient(0,0,0,0,0,1);e.addColorStop(0,`rgba(${col},${lit?.95:.34})`);e.addColorStop(1,`rgba(${col},0)`);x.fillStyle=e;x.fillRect(-1,-1,2,2);x.restore()}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.mapping=THREE.EquirectangularReflectionMapping;t.userData.az=0;return t}
+ warmSky(k){const h=WEATHER[k]?.hdr;if(h&&h!=='neon'&&!this.hdr[h])sky(h).catch(()=>{})}
  async setWeather(k,az=null){const w=this.w=WEATHER[k];this.wk=k;
-  if(!this.hdr[w.hdr]){const t=await this.hl.loadAsync('hdri/'+w.hdr+'.hdr');t.mapping=THREE.EquirectangularReflectionMapping;
+  if(!this.hdr.neon&&w.hdr==='neon'){const t=this.neonSky(),l=this.neonSky(true);this.hdr.neon={t,env:this.pm.fromEquirectangular(l).texture};l.dispose()}
+  if(!this.hdr[w.hdr]){const t=await sky(w.hdr);if(this.wk!==k&&this.hdr[w.hdr])return;
    // locate the sun in the sky image so light and sky agree
    const d=t.image.data,W=t.image.width,H=t.image.height;let b=-1,bi=0;const half=d instanceof Uint16Array;for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2){const i=(y*W+x)*4;const v=half?THREE.DataUtils.fromHalfFloat(d[i])+THREE.DataUtils.fromHalfFloat(d[i+1]):d[i]+d[i+1];if(v>b){b=v;bi=y*W+x}}
    const u=(bi%W+.5)/W,th=(u-.5)*2*Math.PI;t.userData.az=Math.atan2(Math.cos(th),Math.sin(th));/* dir=(cos th,.,sin th) */
@@ -95,6 +109,8 @@ export class Gfx{
   this.sun.color.set(w.sun);this.sun.intensity=w.sunI;const f=this.fin.uniforms;f.uLift.value.fromArray(w.lift);f.uGain.value.fromArray(w.gain);f.uSat.value=w.sat;f.uExp.value=w.exp;f.uRain.value=w.rain?1:0;if(LITE)this.r.toneMappingExposure=w.exp}
  shadowAt(p,fwd,range=70){const s=this.sun,c=s.shadow.camera;const k=range*2/s.shadow.mapSize.x*4;const x=Math.round((p.x+fwd.x*range*.62)/k)*k,z=Math.round((p.z+fwd.z*range*.62)/k)*k;
   s.target.position.set(x,p.y,z);s.position.copy(s.target.position).addScaledVector(this.sd,260);if(c.right!==range){c.left=c.bottom=-range;c.right=c.top=range;c.near=20;c.far=620;c.updateProjectionMatrix()}s.target.updateMatrixWorld()}
+ // shaders are prepared in the background while the loading text is up
+ async prime(root){const t=this.r.getRenderTarget();if(!LITE)this.r.setRenderTarget(this.rt);let p;try{p=this.r.compileAsync(root,this.cam,this.scene)}finally{this.r.setRenderTarget(t)}await Promise.race([p,new Promise(r=>setTimeout(r,12000))])}
  render(dt,speed=0){this.t+=dt;const f=this.fin.uniforms;f.uT.value=this.t%100;f.uSpeed.value=speed;
   const v=this._v||(this._v=new THREE.Vector3());v.copy(this.cam.position).addScaledVector(this.sd,1000).project(this.cam);const front=this.cam.getWorldDirection(new THREE.Vector3()).dot(this.sd);f.uSun.value.set(v.x*.5+.5,v.y*.5+.5,0);f.uRay.value=front>0&&!this.w.night&&this.w.sunI>2?.55*Math.min(1,front*1.6):0;
   this.r.info.reset();if(LITE){this.fr=(this.fr||0)+1;if(this.fr%2)this.r.shadowMap.needsUpdate=true;this.r.render(this.scene,this.cam);return}this.comp.render(dt)}

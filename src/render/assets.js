@@ -3,7 +3,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {LITE} from '../core/quality.js';
 import {noise} from '../core/util.js';
-const LM=['coupe','s13','goblin','hyper','props','dh','moto'];
+const LM=['coupe','s13','goblin','hyper','vortex','ironvale','props','dh','moto'];
 const gl=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),tl=new THREE.TextureLoader(),cache={},mc={};
 export const model=n=>mc[n]||(mc[n]=gl.loadAsync(`models/${n}${LITE&&LM.includes(n)?'_lite':''}.glb`).then(g=>g.scene));
 export function tex(n,srgb=false,aniso=8){if(cache[n])return cache[n];const t=tl.load(`${LITE?'tex_lite':'tex'}/${n}.webp`);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=aniso;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return cache[n]=t}
