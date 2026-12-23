@@ -1,6 +1,6 @@
 // Draws the motocross bike and its rider: turning fork, sprung wheels, and a rider who stands, crouches, leans and hangs on.
 import * as THREE from 'three';import {clone} from 'three/addons/utils/SkeletonUtils.js';
-import {model} from './assets.js';import {glow} from '../world/pass.js';import {clamp,lerp,damp} from '../core/util.js';
+import {model} from './assets.js';import {dress} from './rider.js';import {glow} from '../world/pass.js';import {clamp,lerp,damp} from '../core/util.js';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),AX=V(0,.879,-.476).normalize(),SP=V(0,.335,.70),X=V(1,0,0),Z=V(0,0,1);
 // rider joints as modelled, bike standing still
 const J={pel:V(0,.86,-.60),chest:V(0,1.15,-.50),neck:V(0,1.36,-.372),head:V(0,1.40,-.30),htop:V(0,1.5,-.24),sh:V(.20,1.27,-.436),el:V(.355,1.134,-.268),wr:V(.40,1.142,-.03),ha:V(.40,1.158,.085),hip:V(.13,.845,-.58),kn:V(.262,.80,-.175),an:V(.255,.455,-.275),toe:V(.285,.352,-.085)};
@@ -16,7 +16,7 @@ export class MotoView{
   const fw=this.fw=part('MX_fw',V(0,.34,.745),st);fw.position.sub(SP);this.f0=fw.position.clone();const PV=V(0,.42,-.13);const sw=this.swa=part('MX_sw',PV,body);const rw=this.rw=part('MX_rw',V(0,.34,-.745),sw);rw.position.sub(PV);
   // rider
   const rg=this.rg=new THREE.Group();body.add(rg);src.position.set(0,0,0);rg.add(src);this.sk=null;src.traverse(o=>{if(o.isSkinnedMesh){this.sk=o;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;const k=o.material.clone();k.roughness=.72;k.metalness=0;k.envMapIntensity=1.1;k.onBeforeCompile=s=>{s.uniforms.uPaint=this.uPaint;s.fragmentShader='uniform vec3 uPaint;\n'+paintFrag(s.fragmentShader)};k.customProgramCacheKey=()=>'moto-kit';o.material=k}});
-  this.b={};src.traverse(o=>{if(o.isBone)this.b[o.name]=o});src.updateMatrixWorld(true);const inv=new THREE.Matrix4();for(const n in this.b){const b=this.b[n];b.parent.updateWorldMatrix(true,false);b.userData.i=b.parent.matrixWorld.clone().invert();b.userData.q=new THREE.Quaternion();b.matrixWorld.decompose(V(0,0,0),b.userData.q,V(1,1,1))}
+  this.b={};src.traverse(o=>{if(o.isBone)this.b[o.name]=o});src.updateMatrixWorld(true);this.helmet=await dress(this.sk,src,this.uPaint,true);for(const n in this.b){const b=this.b[n];b.parent.updateWorldMatrix(true,false);b.userData.i=b.parent.matrixWorld.clone().invert();b.userData.q=new THREE.Quaternion();b.matrixWorld.decompose(V(0,0,0),b.userData.q,V(1,1,1))}
   // contact shadow
   const cv=document.createElement('canvas');cv.width=48;cv.height=96;const x=cv.getContext('2d');x.filter='blur(8px)';x.fillStyle='#000';x.fillRect(16,14,16,68);this.ao=new THREE.Mesh(new THREE.PlaneGeometry(1.1,2.5).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true,opacity:.7,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));this.ao.renderOrder=1;this.g.add(this.ao);
   this.beam=new THREE.SpotLight(0xffe9cc,0,60,.6,.7,1.4);this.beam.position.set(0,1.05,.7);this.beam.target.position.set(0,-.4,16);this.beam.castShadow=false;body.add(this.beam,this.beam.target);this.hl=[];this.tl=[];this.pose({st:0,cr:0,fa:0,sd:0,lk:0,tk:0});return this}

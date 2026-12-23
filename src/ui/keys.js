@@ -5,7 +5,7 @@ const SETS={
  car:[['up','W','Gas'],['down','S','Brake'],...ST,['hb','Space','Hold: drift'],['nitro','Shift','Nitro'],...END],
  moto:[['up','W','Gas'],['down','S','Brake'],...ST,['nitro','Shift','Hold: wheelie, tap: hop'],['hb','Space','Slide'],...END],
  motoair:[['down','S','Hold: backflip'],['up','W','Hold: frontflip'],['left','A','Whip left'],['right','D','Whip right']],
- bike:[['up','W','Pedal'],['down','S','Brake'],...ST,['nitro','Shift','Wheelie'],...END],
+ bike:[['up','W','Pedal'],['down','S','Brake'],...ST,['hb','Space','Hop'],['nitro','Shift','Wheelie'],...END],
  bikeair:[['down','S','Hold: backflip'],['up','W','Hold: frontflip'],['left','A','Tilt left'],['right','D','Tilt right']]};
 export class Keys{
  constructor(input,press){this.i=input;this.press=press;const n=this.n=document.createElement('div');n.id='keys';n.hidden=true;document.body.append(n);this.set='';

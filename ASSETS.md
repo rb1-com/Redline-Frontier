@@ -4,12 +4,14 @@
 - Prototype Hypercar, Capocchixxx, CC BY 4.0, https://sketchfab.com/3d-models/d9f0e0852a544b088a286b4de6274006 (reduced; Solenne H1 in game)
 - Generic Sport Coupé Car, mmcworks, CC BY 4.0, https://sketchfab.com/3d-models/820a13c4831c41959ce75e6c2014e882 (modified)
 - 1992 Nissan Silvia S13, lstance, CC BY 4.0, https://sketchfab.com/3d-models/6fa8f1948f954e3b980b5e96f203815a (modified, badges removed)
+- Afterburner Downhill Mountainbike, Mattnugent, CC BY 4.0, https://sketchfab.com/3d-models/e3cd36c670cd4d19ab630a8468906667 (reduced, split into moving parts, lettering removed, recoloured)
+- Full Face MTB Helmet, chett33, CC BY 4.0, https://sketchfab.com/3d-models/2b0bb690bbca4453b6d385e4ee0f3294 (reduced, prints removed, recoloured)
 - Enduro bicycle DH, Res1n, CC BY 4.0, https://sketchfab.com/3d-models/79dfd2109aee44c8a0ec27dfb1d41c04 (modified)
 - First Person arms, bumstrum, CC BY 4.0, https://sketchfab.com/3d-models/e3c42c05b22944e5839deb8e003f0987 (modified)
 - Shutter 2, laurieannis, CC BY 4.0, https://sketchfab.com/3d-models/10b18e66783e47c08c1f1be5247a0eb9 (modified)
 - Trees, plants, rocks, lamp, textures and skies: Poly Haven, CC0
 ## Sounds (OpenGameArt)
-- Car Engine Loop 96kHz, 4s; Car tire squeal skid loop; Car Tire Skid Squealing: qubodup, CC BY 3.0 (edited)
+- Car Engine Loop 96kHz, 4s; Car tire squeal skid loop; Car Tire Skid Squealing: qubodup, CC BY 3.0 (edited; public/snd/drift.wav is made from them and from Strong Wind Blowing)
 - Strong Wind Blowing: Flixberry Entertainment, CC BY 4.0 (edited)
 - racing car engine sound loops: domasx2, CC0. Crash Collision: qubodup, CC0. Car Sound Effects Pack: GGBotNet, CC0
 ## Downhill bike mode
