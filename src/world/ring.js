@@ -7,28 +7,28 @@ const G=9.81;
 export const CIRCUITS=[
  {id:'skyline',name:'Skyline Loop',laps:2,text:'Loop, corkscrew, spiral and a long jump, linked by fast esses.',seed:3.1,
   c:[[0,-200,70,14,3],[0,640,60,18,3],[108,658,42,9,5],[150,540,38,8,8],[246,522,38,8,7],[268,640,40,8,4],[352,650,40,8,3],[345,330,46,3,4],[766,330,44,8,5],[802,214,42,8,7],[890,186,48,10,7],[890,-330,72,18,13],[345,-330,56,8,5],[326,-205,38,7,6],[224,-192,38,7,5],[204,-318,46,8,3],[92,-300,64,8,3]],
-  on:{0:[['swerve',95,2,6],['pad',255,54],['loop',330],['waves',500,3]],4:[['pad',14,35]],7:[['pad',18,47],['jump',42]],10:[['pad',40,50],['roll',95],['tunnel',290,90]],11:[['helix',30]]}},
+  on:{0:[['swerve',95,2,6],['pad',255,54],['loop',330],['waves',500,3]],4:[['pad',14,35]],6:[['swerve',14,2,6]],7:[['pad',18,47],['jump',42]],10:[['pad',40,50],['roll',95],['tunnel',290,90]],11:[['helix',30],['kick',250]]}},
  {id:'lagoon',name:'Lagoon Flyer',laps:2,text:'Three jumps in a row, a switchback by the water, then a corkscrew home.',seed:9.4,
   c:[[0,-400,95,20,3],[0,420,95,20,4],[440,420,50,8,5],[474,306,38,7,7],[348,282,42,7,6],[330,130,50,8,3],[738,130,46,8,4],[770,22,42,8,6],[870,-4,60,12,4],[870,-400,95,20,6],[420,-445,120,6,4]],
-  on:{0:[['pad',150,48],['jump',172],['pad',500,54],['loop',575]],1:[['pad',6,46]],5:[['pad',2,46],['swerve',48,3,7]],8:[['pad',20,50],['roll',62]],9:[['pad',4,47],['jump',26]],10:[['pad',10,46],['jump',30]]}},
+  on:{0:[['pad',150,48],['jump',172],['pad',500,54],['loop',575]],1:[['pad',6,46],['swerve',70,3,7]],5:[['pad',2,46],['swerve',48,3,7]],8:[['pad',20,50],['roll',62]],9:[['pad',4,47],['jump',26]],10:[['pad',10,46],['jump',30]]}},
  {id:'twins',name:'Twin Loops',laps:3,text:'Two loops back to back, then tight corners made for drifting.',seed:5.7,
   c:[[0,-240,52,12,3],[0,520,42,0,3],[118,538,34,3,4],[128,414,28,3,6],[222,398,30,3,6],[247,516,32,4,4],[347,500,34,4,3],[336,350,34,3,4],[230,334,36,4,4],[230,-135,36,5,3],[130,-116,32,3,4],[106,-244,38,5,3]],
-  on:{0:[['pad',110,54],['loop',180],['pad',385,54],['loop',455]],8:[['pad',18,47],['jump',42],['tunnel',312,70]]}},
+  on:{0:[['pad',110,54],['loop',180],['pad',385,54],['loop',455]],3:[['kick',4]],8:[['pad',18,47],['jump',42],['tunnel',312,70]]}},
  {id:'docks',name:'Harbor Docks',laps:2,place:'docks',text:'Swerves and wide-open drifting between the containers, with one jump over the loading bay.',seed:2.2,quay:408,
   c:[[0,-200,44,0,2.6],[-14,245,38,0,2.6],[105,275,34,0,2.6],[125,130,26,0,2.6],[212,108,30,0,2.6],[238,282,38,0,2.6],[365,262,42,4,2.6],[365,-160,38,2,2.6],[272,-178,30,0,2.6],[238,20,34,0,2.6],[150,45,26,0,2.6],[120,-85,40,0,2.6],[85,-215,38,0,2.6]],
-  on:{0:[['swerve',100,3,7]],6:[['pad',10,48],['jump',34]]}},
+  on:{0:[['swerve',100,3,7]],6:[['pad',10,48],['jump',34]],8:[['kick',30]]}},
  {id:'works',name:'Industrial Circuit',laps:3,place:'works',text:'A loop on the main straight, then seventeen corners under the pipes.',seed:7.9,
   c:[[0,-175,38,0,2.6],[-18,185,32,0,2.6],[82,222,30,0,2.6],[112,82,24,0,2.6],[192,58,28,0,2.6],[205,215,38,3,2.6],[300,262,40,3,2.6],[372,180,36,0,2.6],[340,75,26,0,2.6],[258,62,22,0,2.6],[270,-30,24,0,2.6],[362,-62,30,0,2.6],[338,-190,36,2,2.6],[222,-168,28,0,2.6],[196,-66,26,0,2.6],[112,-88,28,0,2.6],[92,-200,32,0,2.6]],
   on:{0:[['pad',45,54],['loop',122]],11:[['pad',10,32]]}},
  {id:'crown',name:'Triple Crown',laps:2,text:'Three loops in a row, a climb through the esses, then a long dive with a corkscrew in the middle.',seed:7.3,
   c:[[0,-300,80,16,4],[0,760,80,16,6],[190,790,62,12,9],[215,590,46,8,13],[345,560,46,8,17],[375,710,46,8,20],[525,725,56,10,23],[545,430,50,8,26],[790,400,62,12,28],[800,-420,92,20,5],[420,-440,58,8,4],[385,-150,46,8,6],[215,-130,46,8,6],[190,-310,50,8,5]],
-  on:{0:[['pad',100,55],['loop',180],['pad',385,55],['loop',460],['pad',665,55],['loop',740]],6:[['waves',30,2]],7:[['pad',30,44]],8:[['pad',40,50],['roll',95],['pad',262,46],['jump',284]],9:[['swerve',22,2,7]]}},
+  on:{0:[['pad',100,55],['loop',180],['pad',385,55],['loop',460],['pad',665,55],['loop',740]],6:[['waves',30,2]],7:[['pad',8,44],['kick',40]],8:[['pad',40,50],['roll',95],['pad',262,46],['jump',284]],9:[['swerve',22,2,7]],10:[['kick',60]]}},
  {id:'pier',name:'Midnight Pier',laps:3,place:'docks',text:'A loop between the containers, swerves under the cranes and a jump along the water.',seed:3.7,quay:408,
   c:[[0,-250,48,8,3],[0,300,46,6,3],[118,318,32,4,3],[132,190,30,3,4],[238,172,30,3,4],[256,300,36,4,3],[350,300,38,5,3],[350,-150,38,5,3],[245,-165,32,3,3],[228,-20,30,3,4],[122,-6,30,3,4],[108,-250,38,4,3]],
   on:{0:[['pad',100,54],['loop',176],['swerve',290,2,6]],6:[['pad',8,48],['jump',30]],10:[['swerve',12,2,5]]}},
  {id:'foundry',name:'Foundry Drop',laps:2,place:'works',text:'Climb over the plant, dive through the tunnel, then a loop and a corkscrew to finish the lap.',seed:6.6,
   c:[[0,-290,54,10,4],[0,360,54,10,4],[150,378,42,6,9],[168,215,36,5,13],[285,196,36,5,17],[304,356,42,6,21],[450,366,48,8,23],[462,-70,50,10,5],[335,-86,36,5,4],[318,50,34,4,5],[205,40,36,4,5],[192,-300,48,8,4]],
-  on:{0:[['pad',95,50],['roll',150],['waves',360,2]],2:[['pad',10,42]],6:[['tunnel',50,150],['pad',215,50]],10:[['pad',20,54],['loop',96]]}}];
+  on:{0:[['pad',95,50],['roll',150],['waves',360,2]],2:[['pad',10,42]],6:[['tunnel',50,150],['pad',208,50],['kick',228]],10:[['pad',20,54],['loop',96]]}}];
 // Motocross: closed dirt laps. Obstacles: table [at,height,top], double [at,height,gap], whoops [at,count], step [at,height]
 export const MX=[
  {id:'pine',mx:true,name:'Pinecrest Track',laps:3,text:'A dirt sprint through the pines. Tabletops, rollers and big banked corners.',seed:4.4,
@@ -46,7 +46,7 @@ function dirt(q,add){const u=q.v,g=q.g||0; // [length, height at x]
 const lip=t=>t*t*(1.55-.55*t);
 const add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nrm=a=>{const l=1/Math.hypot(...a);return[a[0]*l,a[1]*l,a[2]*l]};
 const ease=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*t*(t*(t*6-15)+10)};
-export const JUMP={th:.17,up:40,hold:44,v:50,gap:30,land:128},WAVE=66,SWERVE=74;
+export const JUMP={th:.17,up:40,hold:44,v:50,gap:30,land:128},WAVE=66,SWERVE=74,KICK=[24,12,50,1.75];
 function plan(d){ // flat outline: straights joined by arcs, 1 m samples, softened so steering never has to jump
  const n=d.c.length,P=[],B=[],Y=[],edge=[];for(let i=0;i<n;i++){const a=d.c[(i+n-1)%n],c=d.c[i],b=d.c[(i+1)%n];const u=nrm([c[0]-a[0],0,c[1]-a[1]]),v=nrm([b[0]-c[0],0,b[1]-c[1]]);const ang=Math.acos(clamp(dot(u,v),-1,1)),sg=Math.sign(u[2]*v[0]-u[0]*v[2]),R=c[2],q=R*Math.tan(ang/2);
   const s=[c[0]-u[0]*q,0,c[1]-u[2]*q],l=[u[2]*sg,0,-u[0]*sg],o=add(s,l,R),m=Math.max(2,Math.round(R*ang));for(let k=0;k<m;k++){const t=ang*k/m;P.push(add(add(o,l,-R*Math.cos(t)),u,R*Math.sin(t)));B.push(sg*c[3]*Math.PI/180);Y.push(c[4])}
@@ -62,13 +62,14 @@ export class Ring{
   const off=new Float64Array(N),dy=new Float64Array(N),gap=new Uint8Array(N),bk=new Float64Array(N);const SH=HALF*2+4;
   for(const q of items){if(d.mx)dirt(q,(j,h)=>{dy[mod(q.i+j)]+=h});if(q.t==='swerve'){const n=q.v,A=q.g,L=n*SWERVE;q.end=L;q.lip=0;for(let j=0;j<=L;j++){const h=Math.min(n-1,Math.floor(j/SWERVE)),e=ease(0,30,j)*(1-ease(L-30,L,j)),a=A*(h%2?-1:1)*(1-.22*((h*7+d.id.length*3)%3)/2),w=Math.PI/SWERVE;off[mod(q.i+j)]+=a*e*Math.sin(w*j-h*Math.PI);bk[mod(q.i+j)]-=a*e*Math.sin(w*j-h*Math.PI)*w*w*7}}
    if(q.t==='waves'){q.end=q.v*WAVE;q.lip=0;for(let j=0;j<=q.end;j++)dy[mod(q.i+j)]+=.85*(1-Math.cos(2*Math.PI*j/WAVE))}
+   if(q.t==='kick'){const[a,m,z,hh]=KICK;q.lip=a;q.end=a+m+z;for(let j=0;j<=q.end;j++)dy[mod(q.i+j)]+=j<a?hh*lip(j/a):j<a+m?hh:hh*(1-hump(j,a+m,q.end))}
    if(q.t==='tunnel'){q.end=q.v;q.lip=0}
    if(q.t==='loop')for(let j=0;j<=75;j++){off[mod(q.i-j)]-=SH/2*(1-ease(0,75,j));}
    if(q.t==='jump'){const J=JUMP,D=2*J.th*J.v*J.v/FALL;let h=0,sl=0;const top=J.th*(J.up/2+J.hold),flat=(top-J.th*J.land/2)/J.th;q.lip=J.up+J.hold;q.end=q.lip+D+flat+J.land;for(let j=0;j<=q.end;j++){sl=j<J.up?J.th*ease(0,J.up,j):j<q.lip?J.th:j<q.lip+D?J.th*(1-2*(j-q.lip)/D):j<q.lip+D+flat?-J.th:-J.th*(1-ease(0,J.land,j-q.lip-D-flat));dy[mod(q.i+j)]+=h;h+=sl;if(j>q.lip&&j<q.lip+J.gap)gap[mod(q.i+j)]=1}q.rest=h}}
   // after a loop the straight continues one lane to the side; it eases back over 75 m
   const C=[],U=[],F=[],T=[];const at=(i,o=0)=>{const j=mod(i),a=mod(i-1),c=mod(i+1);const t=nrm([b.X[c]-b.X[a],0,b.Z[c]-b.Z[a]]),l=[t[2],0,-t[0]];const y=b.Y[j]+dy[j];return{p:[b.X[j]+l[0]*(off[j]+o),y,b.Z[j]+l[2]*(off[j]+o)],l,t,b:b.B[j]+bk[j]}};
   const put=(p,u,f=0)=>{C.push(p);U.push(u);F.push(f)};const plain=(i,o=0)=>{const a=at(i,o);put(a.p,add([0,Math.cos(a.b),0],a.l,Math.sin(a.b)),gap[mod(i)])};
-  let i=0,k=0,post=null;while(i<N){const q=items[k];if(q&&i>=q.i){k++;q.s=C.length;if(q.t==='pad'){q.C=C.length;continue}if(['jump','swerve','waves','tunnel'].includes(q.t)||d.mx){q.C=C.length;continue}
+  let i=0,k=0,post=null;while(i<N){const q=items[k];if(q&&i>=q.i){k++;q.s=C.length;if(q.t==='pad'){q.C=C.length;continue}if(['jump','swerve','waves','tunnel','kick'].includes(q.t)||d.mx){q.C=C.length;continue}
     const a=at(i);if(q.t==='loop'){const L=230,m=230;let x=0,y=0;q.C=C.length;const o0=a.p;for(let j=0;j<=m;j++){const ph=Math.PI*(1-Math.cos(Math.PI*j/m));put(add(add(add(o0,a.t,x),[0,1,0],y),a.l,SH*ease(0,1,j/m)),add([0,Math.cos(ph),0],a.t,-Math.sin(ph)),2);const pm=Math.PI*(1-Math.cos(Math.PI*(j+.5)/m));x+=Math.cos(pm)*L/m;y+=Math.sin(pm)*L/m}q.e=C.length;post={i:i+Math.round(x),s:SH/2};i=post.i+1;for(let j=0;j<=75;j++)off[mod(post.i+j)]+=SH/2*(1-ease(0,75,j));continue}
     if(q.t==='roll'){const L=175,r=4.6;q.C=C.length;for(let j=0;j<=L;j++){const g=at(i+j),u0=j/L,e0=.24;const f=2*Math.PI*(u0<e0?u0*u0/(2*e0):u0>1-e0?1-e0-(1-u0)**2/(2*e0):u0-e0/2)/(1-e0);const u=add([0,Math.cos(f),0],g.l,Math.sin(f));put(add(add(g.p,[0,1,0],r),u,-r),u,2)}q.e=C.length;i+=L+1;continue}
     if(q.t==='helix'){const y0=b.Y0[mod(q.i-1)],y1=b.Y0[mod(q.i+1)];a.p[1]=y0;q.v=y1-y0;const L=390,m=390,e=.16;let x=0,z=0,h=0;const area=1-e,ks=2*Math.PI/(L*area);q.C=C.length;const bank=.36;for(let j=0;j<=m;j++){const w=ease(0,e,j/m)*(1-ease(1-e,1,j/m));const f=nrm(add([0,0,0],a.t,Math.cos(h)));const l=add([a.l[0]*Math.cos(h),0,a.l[2]*Math.cos(h)],a.t,-Math.sin(h));put([a.p[0]+a.t[0]*x+a.l[0]*z,a.p[1]+q.v*ease(0,1,j/m),a.p[2]+a.t[2]*x+a.l[2]*z],add([0,Math.cos(bank*w),0],l,Math.sin(bank*w)),0);h+=w*ks*L/m;x+=Math.cos(h)*L/m;z+=Math.sin(h)*L/m}q.e=C.length;i+=Math.round(x)+1;continue}}

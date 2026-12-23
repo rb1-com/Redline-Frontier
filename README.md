@@ -22,3 +22,7 @@ W A S D drive, Space handbrake, Shift nitro (wheelie on bikes), C view, R reset 
 
 ## Credits
 Models, sounds, textures and the font are by their own authors under Creative Commons and open licences. See [ASSETS.md](ASSETS.md).
+
+## Beat the clock
+
+You start with 25 seconds. Gates give time back, but never enough. Drifts, jumps, flips and barrels earn the rest.

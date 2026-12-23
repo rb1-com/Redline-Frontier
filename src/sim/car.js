@@ -59,7 +59,7 @@ export class Car{
   const hbk=!inp.hb?0:inp.throttle>.3?(this.dr?clamp(1.35-this.ht*2.6,0,1):sp<7?.12:1):1;
   if(sp>3){const c=((v[2]*this.dax-v[0]*this.daz)*ay+(v[1]*this.daz-v[2]*this.day)*ax+(v[0]*this.day-v[1]*this.dax)*az)/(sp*sp);this.wc+=(clamp(c,-2.5,2.5)-this.wc)*Math.min(1,dt*14)}else this.wc=0;
   // nitro: a tank that sliding refills quickly and time refills slowly
-  const nb=inp.nitro&&this.nitro>0&&inp.throttle>.2&&this.gear>0;this.na=damp(this.na,nb?1:0,nb?9:6,dt);if(nb)this.nitro=Math.max(0,this.nitro-dt/(3.6*(S.tank||1)));else this.nitro=Math.min(1,this.nitro+dt*(.018+(this.dr&&Math.abs(an)>.2?.17*Math.min(1,sp/25):0)));
+  const nb=inp.nitro&&this.nitro>0&&inp.throttle>.2&&this.gear>0;this.na=damp(this.na,nb?1:0,nb?9:6,dt);if(nb)this.nitro=Math.max(0,this.nitro-dt/(3.2*(S.tank||1)));else this.nitro=Math.min(1,this.nitro+dt*(.05+(this.dr&&Math.abs(an)>.2?.26*Math.min(1,sp/25):0)));
   // steering: limited by speed, with castor that turns the wheels towards the direction of travel
   const lim=this.as.steer?Math.min(S.steer,Math.atan((S.wb[0]+S.wb[1])*13/Math.max(sp*sp,9))+.17):lerp(S.steer,.13,clamp((sp-4)/46,0,1)**.62);
   const ab=Math.abs(this.beta),into=inp.steer*this.beta<0;let tgt=inp.steer*lim*(this.as.steer&&into&&vf>3?1-clamp((ab-.42)/.3,0,1)*1.5:1);if(this.as.steer&&vf>3)tgt+=clamp(this.beta*.92-wy_*.10,-.78,.78)*clamp((sp-3)/6,0,1); // self-aligning
@@ -71,7 +71,7 @@ export class Car{
   let om=0;for(const i of dr)om+=this.wh[i].om;om/=dr.length;const ot=om*ratio;
   if(this.sh>0)this.sh-=dt;else if(this.auto&&!rev&&!inp.clutch){const rpmW=Math.abs(vf/S.R*ratio)*9.549;if(this.oe*9.549>S.red-250&&this.gear<S.gears.length&&rpmW>S.red*.84)this.shift(1);else if(this.gear>1){const lo=Math.abs(vf/S.R*S.gears[this.gear-2]*S.fd)*9.549;if(lo<(th>.6?S.red*.62:S.red*.4))this.shift(-1)}}
   // engine and clutch
-  let eng=1-clamp((9.549*this.oe-S.red)/120,0,1);let Te=this.torque(this.oe*9.549)*th*eng*(1+.35*this.na)-(14+this.oe*.045)*(1-th);if(this.oe*9.549<S.idle)Te+=(S.idle-this.oe*9.549)*.6;
+  let eng=1-clamp((9.549*this.oe-S.red)/120,0,1);let Te=this.torque(this.oe*9.549)*th*eng*(1+.5*this.na)-(14+this.oe*.045)*(1-th);if(this.oe*9.549<S.idle)Te+=(S.idle-this.oe*9.549)*.6;
   const eg=(inp.clutch||this.sh>0)?0:clamp((this.oe*9.549-600)/1100,0,1);const cap=Math.max(...S.tq.map(a=>a[1]))*2.3*eg;let Tc=clamp((this.oe-ot)*70/(1+70*dt*(1/S.ie+ratio*ratio/(1.7*dr.length))),-cap,cap);
   // traction: full launch control on the supercars, looser while drifting so the wheels can spin
   let ks=0;for(const i of dr)ks=Math.max(ks,this.wh[i].ka);if(Tc>0){const lim=this.as.tc&&!this.dr?.11:this.as.drift?(this.dr?.34:S.super?.13:.26):9;if(ks>lim)Tc*=clamp(1-(ks-lim)*9,.12,1);if(this.dr&&S.super&&!inp.nitro)Tc*=1-(S.rear?.62:.45)*clamp((sp-22)/14,0,1)*clamp(Math.abs(an)/.35,0,1)}
@@ -81,7 +81,7 @@ export class Car{
   let Fx=0,Fy=-(this.air&&!this.stick?FALL:9.81)*S.m,Fz=0,Tx=0,Ty=0,Tz=0;const sf=this.surf;let load=0;
   const q=.5*1.2*sp*sp;const dg=q*S.cd*2.0;if(sp>.1){Fx-=dg*v[0]/sp;Fy-=dg*v[1]/sp;Fz-=dg*v[2]/sp}
   if(this.dr&&!S.super&&inp.throttle>.3&&sp>4){const t=S.m*1.7/sp;Fx+=v[0]*t;Fy+=v[1]*t;Fz+=v[2]*t}
-  if(this.na>.01&&vf>0){const t=S.m*2.6*this.na;Fx+=fx*t;Fy+=fy*t;Fz+=fz*t}
+  if(this.na>.01&&vf>0){const t=S.m*9*this.na*clamp((118-vf)/30,0,1);Fx+=fx*t;Fy+=fy*t;Fz+=fz*t}
   const st=this.steer;let maxS=0;this.air=true;
   for(let i=0;i<4;i++){const W=this.wh[i],a=W.f?S.wb[0]:-S.wb[1],b=(W.l?1:-1)*S.track[W.f?0:1],e=W.f?0:1;
    // hub rest position in world

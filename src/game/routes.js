@@ -7,7 +7,7 @@ export const ROUTES=[
  {id:'night',name:'Night Descent',s0:5900,s1:3400,weather:'night',text:'Headlights, wet leaves and no second chances.',drift:[7000,18000,36000],time:[110,91,79]}
 ];
 // stunt circuits: closed laps, len is one lap in metres
-const RL={crown:[4674,'day',[308, 267, 244]],pier:[2286,'night',[284, 246, 225]],foundry:[2700,'overcast',[196, 170, 155]],skyline:[4266,'dusk',[297, 257, 235]],lagoon:[3520,'golden',[218, 189, 173]],twins:[2540,'day',[292, 253, 231]],docks:[2120,'golden',[183, 158, 144]],works:[2096,'dusk',[288, 249, 228]]};
+const RL={crown:[4674,'day',[322, 278, 254]],pier:[2286,'night',[284, 246, 225]],foundry:[2700,'overcast',[196, 170, 155]],skyline:[4268,'dusk',[303, 262, 239]],lagoon:[3524,'golden',[228, 197, 180]],twins:[2540,'day',[292, 253, 231]],docks:[2120,'golden',[183, 158, 145]],works:[2096,'dusk',[288, 249, 228]]};
 export const RINGS=CIRCUITS.map(c=>({id:c.id,name:c.name,ring:true,laps:c.laps,lap:RL[c.id][0],weather:RL[c.id][1],text:c.text,drift:[4000,11000,24000],time:RL[c.id][2]}));
 const ML={pine:[1358,'golden',[300,265,245]],ridge:[1722,'day',[232,204,188]]};
 export const DIRT=MX.map(c=>({id:c.id,name:c.name,ring:true,mx:true,laps:c.laps,lap:ML[c.id][0],weather:ML[c.id][1],text:c.text,drift:[1e9,1e9,1e9],time:ML[c.id][2]}));
@@ -15,7 +15,7 @@ export const ALL=[...RINGS,...DIRT,...ROUTES];
 export const routeOf=id=>ALL.find(r=>r.id===id)||ROUTES[0];
 // The career. Every level states one clear goal; k is the pace of the quickest rival (1 = the computer's best lap).
 // Later levels in a chapter raise the pace or add rivals, and each chapter opens with an easier one in a new skill.
-export const CHAPTERS=['First laps','Finding grip','Dirt and air','Street circuits','Big stunts','The pass at night','New ground'];
+export const CHAPTERS=['First laps','Finding grip','Dirt and air','Street circuits','Big stunts','The pass at night','New ground','Beat the clock','Drift school'];
 export const LEVELS=[
  {ch:0,r:'cedar',m:'time',name:'First Drive',tip:'Brake before the hairpins, then use full throttle once the car points at the exit.'},
  {ch:0,r:'pine',m:'time',name:'Dirt School',tip:'Let the bike fly off the lip and land on the down slope. W lifts the nose, S drops it.'},
@@ -37,10 +37,22 @@ export const LEVELS=[
  {ch:5,r:'skyline',m:'race',n:5,k:.945,name:'Frontier Final',tip:'Every rival is on the limit here. A clean run beats a wild one.'},
  {ch:6,r:'foundry',m:'race',n:4,k:.88,name:'Foundry Drop',tip:'Brake before the tunnel ends. The road drops and turns right after it.'},
  {ch:6,r:'pier',m:'drift',goal:[7000,17000,30000],name:'Pier After Dark',tip:'Swing through the swerves without lifting. Barrels cost nothing and give back nitro.'},
- {ch:6,r:'crown',m:'race',n:5,k:.92,name:'Triple Crown',tip:'Hit every pad before the three loops, and stay straight over the big jump.'}];
+ {ch:6,r:'crown',m:'race',n:5,k:.92,name:'Triple Crown',tip:'Hit every pad before the three loops, and stay straight over the big jump.'},
+ {ch:7,r:'docks',m:'clock',name:'Ticking Docks',tip:'Every gate adds time, but never quite enough. Drift, jump and hit barrels to earn the rest.'},
+ {ch:7,r:'foundry',m:'clock',name:'Overtime',tip:'Bank a drift before the next corner. A lost chain earns nothing.'},
+ {ch:7,r:'pine',m:'clock',name:'Dirt Countdown',tip:'Flips are worth the most seconds. Only try one when the jump is long enough.'},
+ {ch:7,r:'crown',m:'clock',name:'Three Loops to Go',tip:'Long flights pay well here. Use nitro on the climbs.'},
+ {ch:8,r:'twins',m:'drift',name:'Tight and Twisty',tip:'Small, slow slides count too. Keep the chain alive for the multiplier.'},
+ {ch:8,r:'lagoon',m:'drift',name:'Lagoon Slalom',tip:'Flick the car the other way before each swerve and let it swing across.'},
+ {ch:8,r:'skyline',m:'drift',name:'Sideways Skyline',tip:'The esses are one long drift if you never lift.'},
+ {ch:8,r:'crown',m:'drift',goal:[5000,14000,30000],name:'Crown Drifter',tip:'Save the biggest angle for the widest corners.'}];
+// Beat the clock: metres to reach for each medal, from how fast the course is
+const clockGoals=r=>{const v=r.lap*r.laps/r.time[2];return[50,105,190].map(t=>Math.round(v*t/100)*100)};
+// eight gates a lap. Each gives a bit less time than a quick driver needs, and slightly less every time.
+export const CLOCK={start:25,gates:8,add:(r,n)=>r.lap/8/(r.lap*r.laps/r.time[2])*Math.max(.45,.95-.012*n)};
 export const MEDALS=['Bronze','Silver','Gold'];
-export const goals=(id,mode,lv)=>lv?.goal||(mode==='race'?[3,2,1]:routeOf(id)[mode]);
-export const medal=(id,mode,run,lv)=>{if(!run)return 0;const t=goals(id,mode,lv);return t.filter(v=>mode==='drift'?run.score>=v:mode==='race'?run.pos<=v:run.time<=v).length};
+export const goals=(id,mode,lv)=>lv?.goal||(mode==='race'?[3,2,1]:mode==='clock'?clockGoals(routeOf(id)):routeOf(id)[mode]);
+export const medal=(id,mode,run,lv)=>{if(!run)return 0;const t=goals(id,mode,lv);return t.filter(v=>mode==='drift'?run.score>=v:mode==='clock'?run.far>=v:mode==='race'?run.pos<=v:run.time<=v).length};
 export const dirOf=r=>r.s1>r.s0?1:-1, lenOf=r=>r.ring?r.lap*r.laps:Math.abs(r.s1-r.s0);
 export const progress=(r,s)=>(s-r.s0)*dirOf(r);
 // starting grid: two abreast, rows behind the line

@@ -69,8 +69,9 @@ export class Bike{
   const s2=Math.sin(this.yaw),c2=Math.cos(this.yaw);this.x+=(s2*this.v*Math.cos(Math.atan(slope))+c2*this.vl)*dt;this.z+=(c2*this.v*Math.cos(Math.atan(slope))-s2*this.vl)*dt;
   // walls and edges
   const q=C.project(this.x,this.z,this.i);this.i=q.i;const L=q.w/2-.36;const seg=C.def[q.seg];this.scr=0;
-  if(Math.abs(q.t)>L&&q.k!=='gap'){const sd=Math.sign(q.t);const side=sd>0?seg.L:seg.R;const rel=Math.sin(this.yaw-q.h)*sd;const vn=this.v*rel+this.vl*Math.cos(this.yaw-q.h)*sd;
-   if(side==='o'||(side==='r'&&this.y-this.hc>q.y+.95)){if(Math.abs(q.t)>q.w/2+.1)this.fail('Off the edge')}
+  if(Math.abs(q.t)>L&&q.k==='gap'){/* over a jump the bike is kept above the path */const sd=Math.sign(q.t),d=Math.abs(q.t)-L,r=Math.sin(this.yaw-q.h)*sd;this.x-=Math.cos(q.h)*sd*d;this.z+=Math.sin(q.h)*sd*d;if(r>0)this.yaw-=sd*Math.asin(Math.min(1,r))*Math.min(1,16*dt)}
+  else if(Math.abs(q.t)>L){const sd=Math.sign(q.t);const side=sd>0?seg.L:seg.R;const rel=Math.sin(this.yaw-q.h)*sd;const vn=this.v*rel+this.vl*Math.cos(this.yaw-q.h)*sd;
+   if(side==='o'||(side==='r'&&this.y-this.hc>q.y+.95)){/* open edge: the bike is steered back along it and does not drop off */const d=Math.abs(q.t)-L;this.x-=Math.cos(q.h)*sd*d;this.z+=Math.sin(q.h)*sd*d;if(rel>0)this.yaw-=sd*Math.asin(Math.min(1,rel))*Math.min(1,16*dt);if(vn>0){this.vl*=.2;this.ln*=1-6*dt}}
    else{if(vn>(this.assist?5.4:4.6))this.fail(side==='r'?'Rail strike':'Wall strike');else{const d=Math.abs(q.t)-L;this.x-=Math.cos(q.h)*sd*d;this.z+=Math.sin(q.h)*sd*d;if(vn>0){this.v*=1-Math.min(.12,vn*.022);this.scr=clamp(vn/2+.2,0,1);this.vl*=.2;const back=Math.asin(clamp(rel,-1,1));this.yaw-=sd*back*Math.min(1,16*dt);this.ln*=1-6*dt}}}}
   if(g===undefined&&!on&&this.y-this.hc<q.y-3)this.fail('Landed short');
   this.speed=this.v;if(this.v>this.top)this.top=this.v;this.dist=s;if(s>C.start+1.5||this.t>0)this.t+=dt;if(s>=C.fin&&!this.done){this.done=true}
