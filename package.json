@@ -1,0 +1,1 @@
+{"name":"redline-frontier-v2","version":"0.1.0","private":true,"type":"module","scripts":{"friends":"vite build && node server/play.mjs","dev":"vite --port 5180","build":"vite build","preview":"vite preview --port 5181","assets":"sh tools/pack.sh"},"dependencies":{"three":"^0.188.0","ws":"^8.23.4"},"devDependencies":{"@gltf-transform/cli":"^4.5.1","vite":"^8.4.5"}}

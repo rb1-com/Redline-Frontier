@@ -1,0 +1,70 @@
+// Harbour Steps: first-person downhill. Pedal to start, three splits, named crashes, instant retry, ghosts.
+import * as THREE from 'three';
+import {Town} from '../world/town.js';import {SPOTS} from '../world/course.js';import {Bike,autoRide} from '../sim/bike.js';import {BikeView} from '../render/bikeview.js';import {Recorder,Ghost} from './ghost.js';import {S,save,bestKey,better} from './store.js';import {fogPatch} from '../render/gfx.js';
+import {clamp,lerp,damp,smooth,wrap} from '../core/util.js';
+const H=1/240,V3=THREE.Vector3;export const PHYS=2,BK=(m,c='d1')=>bestKey(c,m)+'|p'+PHYS;
+// the downhill events. Goals: finish time, trick points in one run, or metres on the back wheel in one go
+export const DH=[
+ {c:'d1',g:'time',name:'Harbour Steps',tip:'Brake before the bends, never in them. Tap to steer.'},
+ {c:'d1',g:'trick',name:'First flip',goal:[1000,2500,4500],tip:'Let go of the keys on the ramp, then hold S in the air for a backflip. Let go when the ground comes back.'},
+ {c:'d2',g:'time',name:'Rooftop Run',tip:'The narrow decks have no rail. Line up before you reach them.'},
+ {c:'d3',g:'trick',name:'Ramp Street',goal:[3000,6000,9500],tip:'S for a backflip, W for a frontflip. Two in one jump pays far more than two singles.'},
+ {c:'d4',g:'time',name:'Cliff Path',tip:'Look well ahead and stay near the wall.'},
+ {c:'d3',g:'wheelie',name:'One wheel',goal:[15,30,50],tip:'Hold Shift to pull the front up, then tap it to stay on the balance point. S brings it down.'},
+ {c:'d2',g:'trick',name:'Roof show',goal:[2500,4500,7500],tip:'These jumps are shorter. Start the flip the moment you leave the ramp.'},
+ {c:'d5',g:'time',name:'Skyfall',tip:'Six jumps, and the tallest ramp comes right after the narrowest deck.'},
+ {c:'d4',g:'wheelie',name:'No room',goal:[8,16,28],tip:'Pick the straight bits. A wheelie steers slowly.'},
+ {c:'d3',g:'time',name:'Ramp Street sprint',tip:'Stay low and pedal as soon as you land.'},
+ {c:'d5',g:'trick',name:'Skyfall show',goal:[4500,8000,12000],tip:'Every jump here is long enough for a flip.'}];
+export const dhGoal=e=>e.goal||SPOTS[e.c].time,dhMedal=(e,v)=>v==null?0:dhGoal(e).filter(t=>e.g==='time'?v<=t:v>=t).length;/* bests from older bike physics are not comparable, so they are kept under their old key */
+export class BikeGame{
+ constructor(game){this.main=game;this.gfx=game.gfx;this.input=game.input;this.audio=game.audio;this.state='off';this.on=()=>{};this.rec=new Recorder();this.eu=new THREE.Euler(0,0,0,'YXZ');this.qu=new THREE.Quaternion();this.pt={p:[0,0,0],q:[0,0,0,1]};this.mt=0}
+ async load(id='d1'){if(this.town?.c.id===id)return;const old=this.town,t=new Town(id);await t.build(this.gfx);t.scene.visible=false;this.gfx.scene.add(t.scene);if(old){t.scene.visible=old.scene.visible;t.scene.add(this.v.g,this.gv.g);old.dispose();this.town=t;this.C=t.c;this.b=new Bike(this.C,true);fogPatch(t.scene);t.weather(this.gfx.w);return}const v=await new BikeView().load();t.scene.add(v.g);const gv=await new BikeView().load();const m=new THREE.ShaderMaterial({transparent:true,vertexShader:'varying vec3 n,e;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);e=normalize(-p.xyz);gl_Position=projectionMatrix*p;}',fragmentShader:'varying vec3 n,e;void main(){float f=pow(1.-abs(dot(normalize(n),normalize(e))),1.6);gl_FragColor=vec4(vec3(.62,.48,1.)*(.5+f*.9),.2+f*.6);}'});gv.ghost(m);t.scene.add(gv.g);gv.g.visible=false;fogPatch(t.scene);this.v=v;this.gv=gv;this.town=t;this.C=t.c;this.b=new Bike(this.C,true)}
+ // swap the car world for the town
+ async enter(wx,id){await this.load(id||this.town?.c.id||'d1');const G=this.main;G.state='off';G.audio.silence();G.world.scene.visible=false;this.town.scene.visible=true;await this.weather(wx||S.bikeWx||'golden');if(!this.warm){this.warm=true;await this.gfx.r.compileAsync(this.gfx.scene,this.gfx.cam)}this.menu()}
+ leave(){this.state='off';this.az=0;this.input.live=false;if(this.town)this.town.scene.visible=false;this.main.world.scene.visible=true;this.audio.quietBike?.();this.gfx.cam.near=.08;this.gfx.cam.updateProjectionMatrix();this.main.gfx.setWeather('shop',.5)}
+ async weather(k){if(this.gfx.wk!==k||this.az!==1)await this.gfx.setWeather(k,SUN);this.gfx.scene.fog.density=this.gfx.w.den*.45;this.az=1;this.town.weather(this.gfx.w)}
+ menu(){this.state='menu';this.input.live=false;this.b=new Bike(this.C,true);this.settle();this.v.arms.visible=false;this.gv.g.visible=false;this.audio.quietBike?.()}
+ settle(){const b=this.b;for(let i=0;i<240;i++)b.step(H,{pedal:0,brake:1,steer:0});b.t=0;b.crash=null;b.impact=0;this.roll=0;this.lx=[b.x,b.z]}
+ async start(o){this.o=o;await this.load(o.course);this.ghost=o.ghost?new Ghost(o.ghost).index(this.C,s=>s):null;this.v.arms.visible=true;this.input.live=true;this.audio.start(S.set.volume);this.reset()}
+ reset(){this.v.arms.visible=true;const b=this.b=new Bike(this.C,this.o.mode==='assist');this.settle();this.rec.reset();this.acc=0;this.t=0;this.split=0;this.splits=[];this.state='run';this.snap=true;this.fall=null;this.why='';this.shake=0;this.bob=0;this.bv=0;this.lastV=0;this.tn=0;this.falls=0;this.on('reset')}
+ // R: carry on from where you are
+ again(){if(!['run','crash'].includes(this.state))return;if(this.b.t<=0)return this.reset();const b=this.b;b.respawn();b.crash=null;this.v.arms.visible=true;this.falls=b.falls;this.fall=null;this.why='';this.shake=0;this.bob=this.bv=0;this.acc=0;this.lx=[b.x,b.z];this.tn=b.turned||0;this.snap=true;this.state='run';this.on('again')}
+ retry(){if(['run','crash','done'].includes(this.state))this.reset()}
+ pause(x){if(x&&(this.state==='run'||this.state==='crash')){this.was=this.state;this.state='pause';this.audio.quietBike?.()}else if(!x&&this.state==='pause')this.state=this.was}
+ finish(){this.state='done';const t=this.b.t,m=this.o.mode,run=this.rec.pack({route:this.C.id,car:'dh',mode:m,time:t,score:this.b.score,name:S.name,weather:this.gfx.wk,date:Date.now()});run.splits=this.splits.slice();run.phys=PHYS;const k=BK(m,this.C.id),old=S.best[k],rec=!this.bot&&better('time',run,old);let saved=true;if(rec){S.best[k]=run;saved=save();if(!saved){S.best[k]=old;save()}}this.res={time:t,splits:this.splits,old,record:rec,saved,run,top:this.b.top,score:this.b.score,flips:this.b.flips,wheelie:this.b.wmax,falls:this.falls};this.on('finish',this.res)}
+ tick(dt){const b=this.b;let inp={pedal:0,brake:0,steer:0};
+  if(this.state==='run'||this.state==='done'){if(this.state==='done')inp={...autoRide(b,1),pedal:0,brake:b.s>this.C.fin+6?1:.35};else if(this.bot)inp=autoRide(b,this.bot);else{const r=this.input.read(dt);this.st=r.analog?r.steer:damp(this.st||0,Math.abs(r.steer)<.02?0:Math.sign(r.steer)*(Math.abs(r.steer)>.35?1:Math.abs(r.steer)*2.4),r.steer?6:12,dt);inp={pedal:r.throttle,brake:Math.max(r.brake,r.hb?1:0),steer:this.st,pull:r.nitro}}
+   this.acc=Math.min(this.acc+dt,.1);while(this.acc>=H){this.acc-=H;const pv=b.vy;b.step(H,inp);
+    if(this.state==='run'){const B0=this.base(b);this.pt.p[0]=B0[0];this.pt.p[1]=B0[1];this.pt.p[2]=B0[2];if(b.ev.length)this.on('trick',b.ev.shift());this.eu.set(-b.pitch,b.yaw,-b.lean);this.qu.setFromEuler(this.eu);this.pt.q[0]=this.qu.x;this.pt.q[1]=this.qu.y;this.pt.q[2]=this.qu.z;this.pt.q[3]=this.qu.w;this.pt.steer=b.steer*2;if(b.t>0)this.rec.sample(b.t,this.pt,inp.brake>.1);
+     if(this.split<3&&b.s>=this.C.splits[this.split]){this.splits.push(b.t);const old=S.best[BK(this.o.mode,this.C.id)],ref=this.ghost?this.ghost.timeAt(b.s):old?.splits?.[this.split];this.split++;this.on('split',{n:this.split,t:b.t,d:ref!=null?b.t-ref:null})}
+     if(b.crash){this.crash();break}if(b.done){this.finish();break}}}
+   if(b.impact>1){this.bv-=b.impact*.55;this.shake=Math.min(1,this.shake+b.impact*.07);this.audio.thud(b.impact*.22);b.impact=0}
+   if(b.scr>.1&&this.state==='run'){this.shake=Math.max(this.shake,.25*b.scr);this.audio.thud(.5)}
+   const d=Math.hypot(b.x-this.lx[0],b.z-this.lx[1]);this.lx=[b.x,b.z];this.roll+=d/.348}
+  this.t=b.t;this.inp=inp;this.draw(dt,inp)}
+ crash(){const b=this.b;this.state='crash';this.why=b.crash;this.audio.play('crash',1,.95);const c=this.gfx.cam;this.v.arms.visible=false;this.fall={p:c.position.clone(),v:new V3(b.cv[0]*.75,Math.max(b.cv[1],0)*.5+1.4,b.cv[2]*.75),t:0,r:Math.sign(b.lean||.1),q:c.quaternion.clone()};this.shake=.8;this.on('crash',b.crash)}
+ // where the bike stands: in a flip it turns about its middle, not about its wheels
+ base(b){const k=b.air>0?smooth(.5,1.4,Math.abs(b.pitch))*b.hc*.9:0,s=Math.sin(b.pitch)*k;return[b.x+Math.sin(b.yaw)*s,b.y-b.hc+(1-Math.cos(b.pitch))*k,b.z+Math.cos(b.yaw)*s]}
+ draw(dt,inp){const b=this.b,B1=this.base(b),g=this.gfx,C=g.cam,L=clamp((this.acc||0)/H,0,1);const y=B1[1];const f=clamp(b.f.x,0,.3),r=clamp(b.r.x,0,.3);
+  if(this.state!=='pause'){let bx=B1[0],by=y+.06,bz=B1[2],bl=b.lean,bp=b.pitch+(r-f)*.5;
+   if(this.state==='crash'){ // the bike goes down too: tips over (or cartwheels) and slides on
+    const q=this.fall,k=q.b||(q.b={x:b.x,y:by,z:b.z,vy:Math.min(b.vy,1),l:b.lean,p:b.pitch,s:1});const dn=/bars/.test(this.why)?-1:/Looped/.test(this.why)?1:0;k.s*=Math.exp(-1.9*dt);k.vy-=9.8*dt;k.x+=b.cv[0]*k.s*dt*.8;k.z+=b.cv[2]*k.s*dt*.8;k.y+=k.vy*dt;const o=this.C.project(k.x,k.z,b.i),L=o.w/2-.45;if(Math.abs(o.t)>L&&o.k!=='gap'&&this.why!=='Off the edge'){const e=Math.sign(o.t)*(Math.abs(o.t)-L);k.x-=Math.cos(o.h)*e;k.z+=Math.sin(o.h)*e;k.s*=.9}
+    if(this.why!=='Off the edge'&&k.y<o.y+.1){k.y=o.y+.1;k.vy=0}const u=smooth(0,.55,q.t);k.l=lerp(b.lean,q.r*1.42,u);k.p=b.pitch+dn*Math.sin(Math.min(1,q.t/.7)*Math.PI)*.9;bx=k.x;by=k.y;bz=k.z;bl=k.l;bp=k.p}
+   this.v.pose({x:bx,y:by,z:bz,yaw:b.yaw,pitch:bp,lean:bl,steer:b.steer*1.6+b.lean*.06,fx:f,rx:r,roll:this.roll||0,crank:b.crank});this.shake=damp(this.shake||0,0,5.5,dt)}
+  if(this.ghost&&this.state!=='menu'){const o=this.ghost.at(b.t,this.gp||(this.gp={p:[0,0,0],q:[0,0,0,1]}));const gg=this.gv.g;gg.quaternion.fromArray(o.q);gg.position.set(o.p[0],o.p[1]+.06,o.p[2]);this.gv.steer.rotation.y=o.steer*.8;if(this.gl)this.gv.front.rotation.x=this.gv.rear.rotation.x+=Math.min(1,Math.hypot(o.p[0]-this.gl[0],o.p[2]-this.gl[2])/.348);this.gl=[...o.p];gg.visible=!o.done&&gg.position.distanceTo(C.position)>2.6}else this.gv.g.visible=false;
+  if(this.state==='menu')this.orbit(dt);else if(this.state==='crash')this.tumble(dt);else if(this.state!=='pause')this.eye(dt,inp);
+  const F=this.F||(this.F=new V3());F.set(Math.sin(b.yaw),0,Math.cos(b.yaw));g.shadowAt(this.v.g.position,F,g.lite?26:46);this.town.update(dt,b.s);g.render(dt,this.state==='run'?clamp((b.v-9)/8,0,1)*.016*S.set.motion:0);this.sound(inp)}
+ orbit(dt){this.mt+=dt;const b=this.b,C=this.gfx.cam,a=b.yaw+.75+Math.sin(this.mt*.09)*.22,m=innerWidth<760,d=m?3.6:2.9;C.near=.08;C.fov=42;const x=b.x+Math.sin(a)*d,z=b.z+Math.cos(a)*d;C.position.set(x,b.y-b.hc+1.25,z);C.up.set(0,1,0);const k=m?0:.95;C.lookAt(b.x-Math.cos(a)*-k,b.y-b.hc+.72,b.z+Math.sin(a)*-k);C.updateProjectionMatrix()}
+ eye(dt,inp){const b=this.b,C=this.gfx.cam,st=S.set.steady,sp=b.v;if(this.snap){this.hl=b.lean;this.hp=b.pitch;this.hy=b.y;this.look=0;this.bob=0;this.bv=0;this.snap=false}
+  // the rider's head: soft in height, rolls less than the bike, looks into the bend
+  this.bv+=(-this.bob*150-this.bv*15)*dt;this.bob=clamp(this.bob+this.bv*dt,-.16,.08);{const n=(b.turned||0)-(this.tn||0);if(n){this.hp-=n*Math.PI*2;this.tn=b.turned}}this.hl=damp(this.hl,b.lean,16,dt);this.hp=damp(this.hp,b.pitch,Math.abs(b.pitch)>.9||Math.abs(b.pr)>2.6?18:b.air>0?4:7,dt);const B0=this.base(b);const A=this.C.at(b.s+5+sp*.55),e=wrap(Math.atan2(A.x-b.x,A.z-b.z)-b.yaw);this.look=damp(this.look,clamp(e*.45,-.4,.4),5,dt);
+  const rough=b.air>0?0:this.b.kind==='stair'?1:.25,t=performance.now()*.001,j=(st?.15:1)*(rough*clamp(sp/10,0,1)*.006+this.shake*.03),q=k=>(Math.sin(t*61+k*9)+Math.sin(t*97+k*5))*.5*j;
+  const cam=S.set.bikeCam??.5,o=new V3(0,1.62+(st?this.bob*.4:this.bob)+q(1),lerp(-.42,-.06,cam)-inp.brake*.0).applyEuler(new THREE.Euler(-this.hp,b.yaw,-this.hl,'YXZ'));C.position.set(B0[0]+o.x+q(2),B0[1]+o.y,B0[2]+o.z);C.near=.05;
+  C.up.set(0,1,0);C.rotation.order='YXZ';C.rotation.set(this.hp-.05*clamp(this.hp,-1.2,1.2)-.27+q(3)*.6,b.yaw+Math.PI+this.look,this.hl*(st?.3:b.air>.05?.75:.6)+q(4)*.4);C.fov=damp(C.fov,74+smooth(4,15,sp)*14,5,dt);C.updateProjectionMatrix()}
+ tumble(dt){const f=this.fall,C=this.gfx.cam;f.t+=dt;if(f.t<3){f.v.y-=9.8*dt;f.p.addScaledVector(f.v,dt);const o=this.C.project(f.p.x,f.p.z,this.b.i),L=o.w/2-.75;if(Math.abs(o.t)>L&&o.k!=='gap'){const d=Math.abs(o.t)-L,s=Math.sign(o.t);f.p.x-=Math.cos(o.h)*s*d;f.p.z+=Math.sin(o.h)*s*d;f.v.x*=.4;f.v.z*=.4}const y=o.y+.28;if(f.p.y<y){f.p.y=y;if(f.v.y<-2)this.audio.thud(1);f.v.y*=-.28;f.v.x*=Math.exp(-5*dt);f.v.z*=Math.exp(-5*dt)}}
+  C.position.copy(f.p);const u=smooth(0,.75,f.t);const e=new THREE.Euler().setFromQuaternion(f.q,'YXZ');C.rotation.set(lerp(e.x,-.05,u)+Math.sin(u*Math.PI)*-.5,e.y,e.z+f.r*u*1.15,'YXZ')}
+ sound(inp){const A=this.audio;if(!A.on||this.state==='menu'||this.state==='pause'||this.state==='off')return;const b=this.b,go=this.state==='run'||this.state==='done',gnd=b.air>0?0:1;A.bike({v:go?b.v:0,coast:go&&b.ped<.05?1:0,skid:go?b.skid*gnd:0,rough:b.kind==='stair'?1:b.kind==='wood'?.45:.3,gnd,brake:inp.brake})}
+}
+// morning-side sun, low over the harbour
+const SUN=1.25;

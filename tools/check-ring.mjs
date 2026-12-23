@@ -1,0 +1,6 @@
+import {Ring,allRings as CIRCUITS,STEP} from '../src/world/ring.js';
+for(const d of CIRCUITS){const t0=performance.now(),r=new Ring(d);let mk=0,mn=0,mi=0,ni=0,ymin=1e9,ymax=-1e9,bad=0;for(let i=0;i<r.n;i++){if(Math.abs(r.K[i])>mk){mk=Math.abs(r.K[i]);mi=i}if(Math.abs(r.kn[i])>mn){mn=Math.abs(r.kn[i]);ni=i}ymin=Math.min(ymin,r.C[i*3+1]);ymax=Math.max(ymax,r.C[i*3+1]);const a=r.g(r.N,i),b=r.g(r.N,i+1);if(a[0]*b[0]+a[1]*b[1]+a[2]*b[2]<.985)bad++;}
+ // clearance between separate parts of the lap
+ let cl=[];for(let i=0;i<r.n;i+=3)for(let j=i+24;j<r.n;j+=3){if(r.n-j+i<24)continue;const a=r.g(r.C,i),b=r.g(r.C,j),e=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);const dx=Math.hypot(a[0]-b[0],a[2]-b[2]);if(e<14&&!(dx<14&&Math.abs(a[1]-b[1])>6.5))cl.push([i*2,j*2,e.toFixed(1)])}
+ console.log(d.id,'len',r.len,'min R',(1/mk).toFixed(0),'@',mi*2,'min vertical R',(1/mn).toFixed(0),'@',ni*2,'y',ymin.toFixed(1),ymax.toFixed(1),'twists',bad,'start',r.s0.toFixed(0),(performance.now()-t0|0)+'ms');console.log('  close',cl.slice(0,6).join(' | '),cl.length);console.log('  ',r.feat.map(f=>`${f.t} ${f.s0|0}-${f.s1|0}`).join(', '),'pads',r.pads.map(p=>p.s0|0).join());
+ if(process.argv[2]===d.id)for(let i=0;i<r.n;i+=20)console.log(i*2,r.g(r.C,i).map(v=>v.toFixed(0)).join(),'f',r.F[i],'up',r.N[i*3+1].toFixed(2),'K',(r.K[i]*1e3).toFixed(0))}
