@@ -11,6 +11,8 @@ delete S.street;if(!['kestrel','solenne','vortex','strada','ironvale','rf180','n
 const A=['Swift','Turbo','Drifty','Lucky','Midnight','Rapid','Silver','Wild','Neon','Dusty','Royal','Sharp','Velvet','Rogue','Sunny','Loud'],B=['Falcon','Fox','Comet','Badger','Viper','Otter','Rocket','Lynx','Raven','Moose','Shark','Panda','Wolf','Gecko','Tiger','Hornet'];
 export const randomName=()=>{const r=a=>a[Math.random()*a.length|0];return`${r(A)}${r(B)}${10+(Math.random()*90|0)}`};
 // touch screens: the car speeds up by itself, no pedals. Set once for everyone; the pedals can be turned on in Settings
+// the player's own camera behind the car: height, distance and how far it looks down. .5 is the usual place
+for(const k of['camH','camD','camT'])if(!(S.set[k]>=0&&S.set[k]<=1))S.set[k]=.5;
 if(S.set.ped!==3){S.set.ped=3;S.set.autogas=true;S.set.touch='arrows'}
 if(!S.name||S.name==='Driver'){S.name=randomName();try{localStorage.setItem(K,JSON.stringify(S))}catch{}}
 export function save(){try{localStorage.setItem(K,JSON.stringify(S));return true}catch{return false}}

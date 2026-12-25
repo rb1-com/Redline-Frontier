@@ -44,7 +44,7 @@ export class Car{
  constructor(spec,setup={}){this.s={...spec,...setup};this.p=[0,0,0];this.q=[0,0,0,1];this.v=[0,0,0];this.w=[0,0,0];
   this.wh=[0,1,2,3].map(i=>({f:i<2,l:i%2===0,om:0,x:0,px:0,fz:0,al:0,ka:0,slip:0,rot:0,fx:0,fy:0,g:0,c:[0,0,0],hint:-1,surf:0,on:false}));
   this.gear=1;this.oe=100;this.steer=0;this.sh=0;this.cl=1;this.u=this.ur=this.uy=this.gm=0;this.nitro=0;this.na=0;this.dr=0;this.ds=1;this.da=0;this.ns=0;this.nt=0;this.ht=0;this.ft=0;this.rl=0;this.co=0;this.wc=0;this.dax=0;this.day=0;this.daz=0;this.stick=false;this.airT=0;this.hit=0;this.rpm=900;this.beta=0;this.auto=true;this.as={abs:true,tc:false,stab:false,steer:true};this.thr=0;this.R=new Float64Array(9);this.surf={y:0,nx:0,ny:1,nz:0,mu:1,rr:0,k:0};this.time=0}
- place(x,y,z,h,pitch=0){this.p=[x,y+this.s.cg+.02,z];const c=Math.cos(h/2),s=Math.sin(h/2),cp=Math.cos(-pitch/2),sp=Math.sin(-pitch/2);this.q=[c*sp,s*cp,-s*sp,c*cp];this.v=[0,0,0];this.w=[0,0,0];this.gear=1;this.oe=100;this.steer=0;this.sh=0;this.u=this.ur=this.uy=this.gm=this.dr=this.na=this.wc=this.dax=this.day=this.daz=0;this.stick=false;this.airT=0;this.ti=-1;for(const w of this.wh){w.om=0;w.x=w.px=.06;w.hint=-1}this.rot()}
+ place(x,y,z,h,pitch=0){this.p=[x,y+this.s.cg+.02,z];const c=Math.cos(h/2),s=Math.sin(h/2),cp=Math.cos(-pitch/2),sp=Math.sin(-pitch/2);this.q=[c*sp,s*cp,-s*sp,c*cp];this.v=[0,0,0];this.w=[0,0,0];this.gear=1;this.oe=100;this.steer=0;this.sh=0;this.u=this.ur=this.uy=this.gm=this.dr=this.na=this.wc=this.dax=this.day=this.daz=0;this.stick=false;this.airT=0;this.ti=-1;this.launch=0;this.push=0;for(const w of this.wh){w.om=0;w.x=w.px=.06;w.hint=-1}this.rot()}
  rot(){const[x,y,z,w]=this.q,R=this.R;R[0]=1-2*(y*y+z*z);R[1]=2*(x*y-z*w);R[2]=2*(x*z+y*w);R[3]=2*(x*y+z*w);R[4]=1-2*(x*x+z*z);R[5]=2*(y*z-x*w);R[6]=2*(x*z-y*w);R[7]=2*(y*z+x*w);R[8]=1-2*(x*x+y*y)}
  get fwd(){return[this.R[2],this.R[5],this.R[8]]}
  get speed(){const v=this.v;return Math.hypot(v[0],v[1],v[2])}
@@ -75,7 +75,7 @@ export class Car{
   const hbk=!inp.hb?0:inp.throttle>.3?(this.dr?clamp(1.35-this.ht*2.6,0,1):sp<7?.12:1):1;
   if(sp>3){const c=((v[2]*this.dax-v[0]*this.daz)*ay+(v[1]*this.daz-v[2]*this.day)*ax+(v[0]*this.day-v[1]*this.dax)*az)/(sp*sp);this.wc+=(clamp(c,-2.5,2.5)-this.wc)*Math.min(1,dt*14)}else this.wc=0;
   // nitro: a tank that sliding refills quickly and time refills slowly
-  const nb=inp.nitro&&this.nitro>0&&inp.throttle>.2&&this.gear>0;this.na=damp(this.na,nb?1:0,nb?9:6,dt);if(nb){this.nk=Math.max(0,(this.nk??1)-dt/.32);this.nr=0}else{this.nr=(this.nr||0)+dt;if(this.nr>1.2)this.nk=1}if(nb)this.nitro=Math.max(0,this.nitro-dt/(3.4*(S.tank||1)));else this.nitro=Math.min(1,this.nitro+dt*(.05+(this.dr&&Math.abs(an)>.2?.26*Math.min(1,sp/25):0)));
+  /* a start boost is nitro for free: it pushes by itself and leaves the tank alone */const lb=this.launch>0;if(lb)this.launch-=dt;const nb=lb||inp.nitro&&this.nitro>0&&inp.throttle>.2&&this.gear>0;this.na=damp(this.na,nb?1:0,nb?9:6,dt);if(nb){this.nk=Math.max(0,(this.nk??1)-dt/.32);this.nr=0}else{this.nr=(this.nr||0)+dt;if(this.nr>1.2)this.nk=1}if(lb);else if(nb)this.nitro=Math.max(0,this.nitro-dt/(3.4*(S.tank||1)));else this.nitro=Math.min(1,this.nitro+dt*(.05+(this.dr&&Math.abs(an)>.2?.26*Math.min(1,sp/25):0)));
   // steering: limited by speed, with castor that turns the wheels towards the direction of travel
   const lim=this.as.steer?Math.min(this.dr?S.steer:.38+.14*clamp((sp-9)/7,0,1),Math.atan((S.wb[0]+S.wb[1])*13/Math.max(sp*sp,9))+.2):lerp(S.steer,.13,clamp((sp-4)/46,0,1)**.62);
   const ab=Math.abs(this.beta),into=inp.steer*this.beta<0;let tgt=inp.steer*lim*(this.as.steer&&into&&vf>3?1-clamp((ab-.42)/.3,0,1)*1.5:1);if(this.as.steer&&vf>3)tgt+=clamp(this.beta*.92-wy_*.10,-.78,.78)*clamp((sp-3)/6,0,1); // self-aligning
@@ -103,7 +103,7 @@ export class Car{
   let Fx=0,Fy=-(D3?this.air&&!this.stick?this.pull:FALL:this.air?FALL:9.81)*S.m,Fz=0,Tx=0,Ty=0,Tz=0;const sf=this.surf;let load=0;
   const q=.5*1.2*sp*sp;const dg=q*S.cd*2.0;if(sp>.1){Fx-=dg*v[0]/sp;Fy-=dg*v[1]/sp;Fz-=dg*v[2]/sp}
   if(this.dr&&!S.super&&inp.throttle>.3&&sp>4){const t=S.m*1.7/sp;Fx+=v[0]*t;Fy+=v[1]*t;Fz+=v[2]*t}
-  if(this.na>.01&&vf>0){const t=S.m*8.5*this.na*(1+1.1*(this.nk||0))*clamp((112-vf)/30,0,1);Fx+=fx*t;Fy+=fy*t;Fz+=fz*t}
+  if(this.na>.01&&vf>0){const t=S.m*(8.5+(this.launch>0?this.push:0))*this.na*(1+1.1*(this.nk||0))*clamp((112-vf)/30,0,1);Fx+=fx*t;Fy+=fy*t;Fz+=fz*t}
   const st=this.steer;let maxS=0;this.air=true;/* it leans less when the road drops away and the wheels carry little */const lsh=Math.min(B.lean,.6*(this.load||0)*S.track[0]/(S.m*AG*S.cg));for(const W of this.wh)W.fz0=W.on?W.fz:0;
   for(let i=0;i<4;i++){const W=this.wh[i],a=W.f?S.wb[0]:-S.wb[1],b=(W.l?1:-1)*S.track[W.f?0:1],e=W.f?0:1;
    // hub rest position in world

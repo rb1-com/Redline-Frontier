@@ -33,7 +33,8 @@ export class Hud{
  ev(e,d){const g=this.ui.g,F=this.feats,T=this.ui.touch;if(e==='gate')this.pop(`+${d.toFixed(1)} s`);else if(e==='bonus')this.pop(`${{drift:'Drift',jump:'Big air',trick:'Trick',barrel:'Barrel',loop:'Loop'}[d.why]} +${d.s.toFixed(1)} s`);
   else if(e==='split'){if(d.d!=null&&this.m!=='race')this.moment(sg(d.d,2),`Split ${d.n}, ${d.d<=0?'ahead of':'behind'} the ghost`,d.d<=0?'up':'dn',1500)}
   else if(e==='tag'){const me=g.meId;if(d.it===me){this.moment('You’re it','Touch another car to pass it on','win',1700,3);g.audio.beep(330,.25);T.vib([60,40,60])}else if(d.by===me){this.moment('Tagged',`${g.tagName(d.it)} is it now`,'up',1500,3);g.audio.beep(760,.18);T.vib(40)}else this.moment(`${g.tagName(d.it)} is it`,'','',1200)}
-  else if(e==='go'){const t=g.tag;if(!t)this.moment('Go','','num go',800,3);else t.it===g.meId?this.moment('You’re it','Touch another car to pass it on','win',1700,3):this.moment('Go',`${g.tagName(t.it)} is it, keep away`,'win',1500,3);T.vib(35);this.ui.keys.begin(3500)}
+  else if(e==='ready'){tx(this.e.ns,d===2?'Boost ready':'Small boost ready');cl(this.e.n,'solo',false);this.e.n.classList.remove('solo');T.vib(d===2?[20,30,40]:20)}
+  else if(e==='go'){const t=g.tag;if(d){if(d===2){S.st.pst=(S.st.pst||0)+1}}if(!t)this.moment('Go',d===2?'Perfect start':d?'Good start':'','num go',d?1100:800,3);else t.it===g.meId?this.moment('You’re it','Touch another car to pass it on','win',1700,3):this.moment('Go',`${g.tagName(t.it)} is it, keep away`,'win',1500,3);T.vib(35);this.ui.keys.begin(3500)}
   else if(e==='reset')this.clear();
   else if(e==='lap'){const n=routeOf(g.o.route).laps,last=d.n===n&&this.m!=='clock',b=g.lapBest;this.moment(last?'Final lap':`Lap ${d.n}`,b&&d.t<b?`${lapT(d.t)}, best lap so far`:`Last lap ${lapT(d.t)}${b?`, ${sg(d.t-b,2)}`:''}`,last?'win':'',2300,3);again(this.e.c);T.vib(last?[30,50,30]:25)}
   else if(e==='trick')this.moment(d.clean?'Clean '+d.n[0].toLowerCase()+d.n.slice(1):d.n,`+${fmtInt(d.pts)}`,'up',1500);else if(e==='fall')this.moment(d,'','dn',1500,2);else if(e==='back')this.note('Back on the track');
@@ -47,7 +48,7 @@ export class Hud{
   this.gauge.draw(String(ui.spd(Math.abs(c.vf))),S.set.units,c.gear<0?'R':String(c.gear),Math.min(1,c.rpm/c.s.red),c.nitro,c.na);ui.touch.nitro(c.nitro);
   {const f=c.fwd,O=[];if(g.ghost&&!g.gp.gone)O.push([g.gp.p[0],g.gp.p[2],'#b7a4ee',5.5,1]);for(const[id,r]of g.remote){const it=g.tag?.it===id;O.push([r.p.p[0],r.p.p[2],it?'#ff4056':r.ai?'#aab4e6':'#8fe0c0',it?6:4.6,!r.ai||it])}this.map.draw(dt,c.p[0],c.p[2],Math.atan2(f[0],f[2]),c.speed,O)}
   this.calls(dt,g,c,run);this.drift(dt,g,s,run);
-  if(g.state==='count'){const n=Math.ceil(g.count);if(this.cn!==n&&n>0){this.cn=n;n<=3?this.moment(String(n),'','num',950,3):this.note('Get ready')}}else this.cn=0;
+  if(g.state==='count'){const n=Math.ceil(g.count);if(this.cn!==n&&n>0){this.cn=n;n<=3?this.moment(String(n),!g.stb&&n>1&&(S.st.pst||0)<4?this.ui.touch.on?'Nitro on 2 for a boost':`${g.input.label('nitro')} on 2 for a boost`:g.stb===2?'Boost ready':'','num',950,3):this.note('Get ready')}}else this.cn=0;
   const T=g.tag,now=T?Math.max(0,g.tagNow()):0,left=T?Math.max(0,T.dur-now)/1000:g.left,down=T||m==='clock';{const[a,b]=clock(down?left:g.t);tx(E.tb,a);tx(E.td,b);cl(E.t,'low',down&&run&&left<6)}
   cl(E.w,'on',run&&g.wrong>1);
   if((this.tick-=dt)<=0){this.tick=.2;this.slow(g,c,run,T,now)}

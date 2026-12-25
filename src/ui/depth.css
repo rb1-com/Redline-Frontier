@@ -151,3 +151,10 @@
 .dash #hud .hd-q b{background:none;font-style:italic;font-weight:700;padding:0 .45em}.dash #hud .hd-q span:empty{display:none}.dash #hud .hd-q.it b{color:#ff5a6e}
 .dash #hud .hd-a,.dash #hud .hd-c{display:flex;align-items:baseline;gap:5px;padding:0 20px 0 0;height:auto}.dash #hud .hd-a p{display:flex;align-items:baseline;gap:7px;margin:0}.dash #hud .hd-a span{font-size:15px}.dash #hud .hd-a small,.dash #hud .hd-c small{font-size:13px;position:static;color:#dcdce2;margin:0}.dash #hud .hd-l{align-items:center;gap:0}
 .dash #hud .hd-a,.dash #hud .hd-a p,.dash #hud .hd-c{flex-direction:row!important;align-items:baseline;line-height:1;transform:none}.dash #hud .hd-l b,.dash #hud .hd-l span,.dash #hud .hd-l small{line-height:1;padding:0;margin:0;white-space:nowrap}
+/* ---- one kind of button in the whole game: sharp corners, leaning capitals, violet to red for the main one, dark for the others. Only the driving controls stay round ---- */
+#ui button,#ui .btn,#ui .seg,#ui .swt,#ui .swt *,#ui .qn,#ui .kb,#ui .kb kbd,#ui input[type=text],.flyk{border-radius:0!important}
+#ui .btn,#ui .ced-p button,#ui .pz-st button,#ui .kb{font-style:italic;text-transform:uppercase;letter-spacing:.01em}
+#ui .btn:not(.pri):not(.go):not(:disabled){background:linear-gradient(180deg,#2a2350,#1c1838);color:#fff;border:1.5px solid rgba(190,185,230,.42);box-shadow:none}#ui .btn:not(.pri):not(.go):not(:disabled):hover{background:#3a2f70;border-color:#fff}
+#ui .btn.pri:not(:disabled),#ui .btn.go:not(:disabled){background:linear-gradient(100deg,#6a24e8,#7d1a60 34%,#e8173a 78%);color:#fff;border:1.5px solid #ff4056;box-shadow:none;--ib:#1b1038}#ui .btn.pri:not(:disabled):hover,#ui .btn.go:not(:disabled):hover{filter:brightness(1.14)}
+#ui .btn:disabled{background:#1a1730;color:#8d88a8;border:1.5px solid rgba(190,185,230,.2)}#ui .btn .ic{color:currentColor}
+#ui .fgo,#ui .k-go{background:linear-gradient(100deg,#6a24e8,#7d1a60 34%,#e8173a 78%)!important}#ui kbd{border-radius:0!important}.ced header p{text-shadow:0 1px 4px #000,0 0 10px rgba(0,0,0,.7)}

@@ -8,7 +8,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 h1,h2,h3,p{margin:0;font-weight:700;line-height:1.1}h1{font-size:var(--f6)}h2{font-size:var(--f5)}h3{font-size:var(--f2);font-weight:600;color:var(--dim)}p{font-weight:500;line-height:1.35;color:var(--dim)}
 .scr{position:absolute;inset:0;display:flex;flex-direction:column;padding:clamp(18px,4vh,44px) clamp(18px,4vw,64px);overflow:auto;background:linear-gradient(90deg,rgba(14,17,36,.9),rgba(14,17,36,.66) 40%,rgba(14,17,36,.1) 75%)}
 .col{width:min(520px,100%)}.col h3{margin:20px 0 8px}
-.i-a,.i-b{stroke:none!important;fill-rule:evenodd}.i-a{fill:currentColor}.i-b{fill:var(--ib,#ff3352)}.i-c,.i-d{fill:none;stroke-width:2.9;stroke-linecap:butt;stroke-linejoin:miter}.i-c{stroke:currentColor}.i-d{stroke:var(--ib,#ff3352)}
+.i-f{stroke:none!important;fill-rule:evenodd}.i-a{fill:currentColor}.i-b{fill:var(--ib,#ff3352)}.i-k{fill:#1b1038;fill-opacity:.4}.i-x{fill:#140c28;fill-opacity:.86}.i-h{fill:#fff;fill-opacity:.8}.i-l{fill:none!important;stroke-linecap:butt;stroke-linejoin:miter}.i-A{stroke:currentColor}.i-B{stroke:var(--ib,#ff3352)}.i-X{stroke:#140c28;stroke-opacity:.8}.i-K{stroke:#1b1038;stroke-opacity:.4}
 /* on red or purple buttons the second colour is near black, on anything to do with nitro a light blue */
 .on,.k-mag,.k-redb,.k-vio,.k-go,.fgo,.btn.go,.btn.pri,.pz-b.pri,.rz-a .pri,.k-ar:hover{--ib:#1b1038}#pad{--ib:#1b1038}#pad .kd,#pad .tp{--ib:#ff3352}#pad .kn,.k-nitro,.k-boost{--ib:#8fdcff}
 .ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
