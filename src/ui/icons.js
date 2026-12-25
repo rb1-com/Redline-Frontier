@@ -79,6 +79,8 @@ export const I={
  // callouts while driving
  near:[...car(10.5,24,1.08),...car(37.5,24,1.08,0,'b'),['h','M24 14l-3.500 4h7zM24 34l-3.500-4h7zM22.800 20h2.400v8h-2.400z']],
  barrel:[['a','M9 3h30l2 3-2 3v9l2 3-2 3v9l2 3-2 3v6H9v-6l-2-3 2-3v-9l-2-3 2-3V9L7 6z'],['k','M29 3h10l2 3-2 3v9l2 3-2 3v9l2 3-2 3v6H29z'],['x','M8 9h32v1.700H8zM8 36.500h32v1.700H8z'],['b','M9 14h30v19H9z'],['k','M29 14h10v19H29z'],['h',bolt(24,23.7,.8)]],
+ bolt:[['b',disc(22)],['k',sec(22,0,0,180)],['a',bolt(24,24.5,1.9)],['k','M13 43L36 19.500h-9L17 27z']],
+ magnet:[['a','M4 6h13v18a7 7 0 0 0 14 0V6h13v18a20 20 0 0 1-40 0z'],['k','M31 6h13v18a20 20 0 0 1-20 20V31a7 7 0 0 0 7-7z'],['b','M4 6h13v9H4zM31 6h13v9H31z'],['k','M31 6h13v9H31z']],
  loop:[['a','M2 38h44v7H2z'],['k','M2 41.500h44V45H2z'],['a',sec(20,13.5,-158,158,24,21)],['k',sec(20,13.5,0,158,24,21)],['X',disc(16.7,24,21),1.200,'3 2.500'],['b','M17 27.500l2-4h9l3.500 4 3 1v4H14v-3z'],['x',disc(2,18.5,32.500)+disc(2,29.5,32.500)]]};
 Object.assign(I,{clock:I.time,vol:I.sound,boost:I.up,line:I.road,Escape:I.pause,KeyR:I.again,KeyV:I.behind,KeyC:I.eye,brk:I.disc,ff:I.wheelie,bf:I.flipf});
 const memo={};

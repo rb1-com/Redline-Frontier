@@ -2,8 +2,8 @@
 import {ROUTES,RINGS,LEVELS,CHAPTERS,goals,routeOf,lvRoute} from '../game/routes.js';import {CARS} from '../sim/car.js';import {S,save,bestKey} from '../game/store.js';
 import {rank,challenges,nextIn,buyCar,owned,COST,pay,offer,medals,lvMedal} from '../game/career.js';import {fmtInt} from '../core/util.js';
 import {map3} from './map3.js';import {esc,WX,MODES,dist,val,GOAL,ico,MICO,LOGO,pic,mapSvg,climb,left,badge,sec,pick,tabs,kbar,num} from './menukit.js';import {ORDER,bars} from './menucars.js';
-const TABS={home:['Home','home'],levels:['Career','route'],setup:['Quick race','flag'],friends:['Friends','people'],tag:['Tag','tag'],bike:['Downhill','hill']};
-const PAGE={home:'home',levels:'levels',setup:'setup',friends:'friends',lobby:'friends',nres:'friends',tag:'tag'},ALLR=[...RINGS,...ROUTES],PER=4,STR='<i class="k-str"></i>',BL='<i class="k-str k-bl"></i>';
+const TABS={home:['Home','home'],levels:['Career','route'],setup:['Quick race','flag'],friends:['Friends','people'],tag:['Tag','tag'],arena:['Fight','crash'],bike:['Downhill','hill']};
+const PAGE={home:'home',levels:'levels',setup:'setup',friends:'friends',lobby:'friends',nres:'friends',tag:'tag',arena:'arena'},ALLR=[...RINGS,...ROUTES],PER=4,STR='<i class="k-str"></i>',BL='<i class="k-str k-bl"></i>';
 const BETA='<span class="beta">Very hard beta, version 1. Test only, not final.</span>';
 export const Front={
  // the bar along the top of every menu page

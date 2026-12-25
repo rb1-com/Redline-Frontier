@@ -104,7 +104,7 @@
 #bhud .mid.big2{background:#e8173a;color:#fff}.hd-f .k-boost,.hd-f .k-nitro{background:#1f5494}
 #pad .tp button{border-radius:0;clip-path:polygon(0 0,calc(100% - 11px) 0,100% 11px,100% 100%,11px 100%,0 calc(100% - 11px));background:linear-gradient(#7a2cff,#7a2cff) 0 100%/100% 3px no-repeat,rgba(20,20,42,.94);box-shadow:none}#pad .tw .mk{stroke:#ff2f55}#pad .tw .lg{fill:#ff2f55}#pad .tb span{font-style:italic;letter-spacing:.01em}
 /* no guide and no buttons while neither display is up: paused, finished or in a menu */
-#hud[hidden]~#bhud[hidden]~#hkeys,#hud[hidden]~#bhud[hidden]~#pad{display:none}
+body:not(.arena) #hud[hidden]~#bhud[hidden]~#hkeys,body:not(.arena) #hud[hidden]~#bhud[hidden]~#pad{display:none}
 
 /* small windows: the hint lies flat and the list of keys waits */
 @media(max-width:1000px){body:not(.touch) .hd-h{max-width:calc(100vw - 2em);padding:.5em 1.6em;font-size:12px}body:not(.touch) #hud .hd-h p{white-space:nowrap}#hkeys{display:none}}

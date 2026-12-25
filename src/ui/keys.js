@@ -4,6 +4,7 @@ import {S,save} from '../game/store.js';
 const END=[['back'],'Look back'],R=[['reset'],'Reset'],C=[['cam'],'View'],ST=[['left','right'],'Steer'],EV={reset:'KeyR',cam:'KeyC',hide:'KeyH'};
 const SETS={
  car:[[['up','down'],'Gas, brake'],ST,[['hb'],'Hold to drift'],[['nitro'],'Nitro'],R,C,END],
+ cararena:[[['up','down'],'Gas, brake'],ST,[['hb'],'Power'],[['nitro'],'Nitro']],
  carair:[[['hb'],'360 spin'],[['hb','left','right'],'Barrel roll'],[['hb','down'],'Backflip']],
  bike:[[['up','down'],'Pedal, brake'],ST,[['hb'],'Hop'],[['nitro'],'Wheelie'],R,C,END],
  bikeair:[[['down'],'Hold: backflip'],[['up'],'Hold: frontflip'],[['left','right'],'Tilt']]};

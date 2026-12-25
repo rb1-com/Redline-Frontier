@@ -4,7 +4,7 @@ import {rank,challenges,nextIn,buy,buyCar,owned,COST,price,UP,pay,medals,chNeed,
 import {esc,WX,MODES,km,ORD,dist,val,GOAL,ico,MICO,LOGO,cr,discs,bar,pic,mapSvg,climb,cycle,flip,slide,left,badge} from './menukit.js';
 import {ACTIONS,keyName} from '../input/input.js';import {ORDER,perf,bars,hp,speed} from './menucars.js';import {FINISH,STRIPE,STRIPE_COL,RIM,look,setLook} from './menulook.js';
 const NAV={home:['Play','flag'],garage:['Garage','wrench'],chal:['Challenges','cup'],prof:['Profile','people']},hex=n=>'#'+n.toString(16).padStart(6,'0'),TOP=['home','levels','setup','friends','tag'];
-const TITLE={levels:'Career',races:'All races',setup:'Quick race',tag:'Tag',friends:'Play with friends',credits:'Credits',settings:'Settings',chal:'Challenges',prof:'Profile',garage:'Garage','b-setup':'Downhill bike'};
+const TITLE={levels:'Career',races:'All races',arena:'Car fight',setup:'Quick race',tag:'Tag',friends:'Play with friends',credits:'Credits',settings:'Settings',chal:'Challenges',prof:'Profile',garage:'Garage','b-setup':'Downhill bike'};
 const TABS={cars:['Cars','car'],paint:['Paint','drop'],stripe:['Stripes','lines'],rim:['Wheels','wheel'],up:['Upgrades','wrench']},UPI={e:'engine',g:'wheel',n:'nitro'},CHI={races:'flag',jumps:'jump',drift:'drift',dist:'road',wins:'cup',air:'air',medals:'medal',clean:'shield',golds:'star'};
 // how many more events until All races opens
 const left3=()=>Math.max(0,3-S.st.races);
